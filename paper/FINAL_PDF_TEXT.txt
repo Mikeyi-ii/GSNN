@@ -92,11 +92,12 @@ order, coordinate, and numerical failures.
 • A board-deployment study in which the compiled pay-
 load is exercised through the GSNN runtime/loader inter-
 face, with archived head relation scores of 0.999989 and
-0.999864 and a two-stream vehicle demo. 1
-Section 2 positions the work. Section 3 defines the target
-system and contract, Section 4 describes the compiler, Sec-
-tion 5 reports the evidence, and Section 6 states the bound-
-aries.
+0.999864 and a two-stream vehicle demo.
+Section 2 positions the work. Section 3 defines the
+target system and contract, Section 4 describes the com-
+piler, Section 5 reports the evidence, and Section 6 states
+the boundaries. Code and paper sources are available at
+https://github.com/Mikeyi-ii/GSNN.
 2. Related Work
 Deep learning compilers and graph IRs. TVM and Re-
 lay lower high-level graphs through tensor expressions [ 3,
@@ -127,8 +128,6 @@ must map to an existing NPU template and connect to ex-
 plicit input, weight, post-processing, and output resources.
 Detection models, precision, and validation.
 YOLOv3 [ 14] and SSD [ 13] are widely used single-
-1Code and paper sources: https://github.com/Mikeyi-ii/
-GSNN.
 stage detectors, while MobileNetV2 [ 18] and ResNet [ 6]
 illustrate eﬀicient and residual backbones. Hardware
 deployment also depends on batch normalization [ 9] and
@@ -176,6 +175,10 @@ post-processing assumes a fixed FP16-to-FP32 interface.
 Separating the compiler payload from the runtime/loader
 interface lets us diagnose loading, head-order, coordinate-
 mapping, and numerical failures independently.
+4. GSNN Compiler Design
+4.1. Frontend Parsing and Uniﬁed Block IR
+The evaluated frontend links two heterogeneous sources
+rather than expecting a single complete model file. The
 Table 1. Positioning relative to representative deep-learning and MLIR-based compiler stacks. The last row marks the scope of this paper;
 it does not imply that other systems lack deployment contracts.
 System Input IR / front end Primary target and contract emphasized
@@ -221,10 +224,6 @@ Figure 1. GSNN compiler pipeline. An ONNX-dialect MLIR network structure, Caffe 
 a block IR, optimized with graph fusion and BN folding, mapped to GSNN operator templates, bound to the four execution resources, and
 lowered to deployment artifacts. The compiled payload is then consumed by the GSNN runtime/loader interface, and the two FP16 heads
 are consumed by CPU post-processing.
-4. GSNN Compiler Design
-4.1. Frontend Parsing and Uniﬁed Block IR
-The evaluated frontend links two heterogeneous sources
-rather than expecting a single complete model file. The
 MLIR input is an ONNX-dialect graph emitted for the fixed
 YOLOv3-tiny model; it provides operator topology, tensor
 shapes, and output heads. The Caffe caffemodel provides
@@ -309,6 +308,8 @@ the output is written. Pooling primarily uses post and out-
 put resources; concatenation focuses on output organization;
 upsampling uses post and output resources. This template-
 plus-resource representation allows a high-level block to be
+expanded into concrete engine tables and symbols without
+hand-editing each layer.
 Table 2. Representative block-to-template mappings used by the
 fixed YOLOv3-tiny pipeline.
 Block feature GSNN template
@@ -320,8 +321,6 @@ Block feature GSNN template
 1 × 1, stride-1 pool pool1x1_passthrough
 Nearest 2× upsample upsample_nearest_x2
 Channel concat concat_channels
-expanded into concrete engine tables and symbols without
-hand-editing each layer.
 4.5. Assembly and Deployment Artifact Generation
 The lowered program is expanded into GSNN assembly or-
 ganized around the input, filter, post, and output engines.
@@ -356,6 +355,9 @@ The fixed model lowers to 22 blocks: 13 convolution blocks,
 7 pooling blocks, 1 upsampling block, and 1 concatenation
 block, with two output heads. The 13 convolution blocks
 materialize 26 FP32 parameter files (13 weights and 13
+biases) totaling 34,666,768 bytes. The demo-target com-
+pile produces a 45,635-byte lowered JSON file, a 110,298-
+byte GSNN ASM file, and a 64,570,152-byte deployment
 Table 3. Compiler stages and generated artifacts. The stages are scripted end to end from the MLIR network description, Caffe weights,
 and deployment manifest.
 Stage Input Generated output / role
@@ -377,9 +379,6 @@ Assembly and deploy-
 ment
 Resource plans, packed weights GSNN ASM, JSON IR, weight artifacts, memory/expect
 bundles, loader metadata, deployment manifest
-biases) totaling 34,666,768 bytes. The demo-target com-
-pile produces a 45,635-byte lowered JSON file, a 110,298-
-byte GSNN ASM file, and a 64,570,152-byte deployment
 GNX artifact with 12 sections. An independent rebuild pro-
 duces the same deployment GNX byte for byte (SHA-256
 D13C5A59...C2BAB7A5F). These checks establish that
@@ -412,6 +411,9 @@ spectively. At the head layers, layer18 weight improves
 from 62,184/65,536 to 65,535/65,536, layer21 weight from
 3,093,630/3,145,728 to 3,145,691/3,145,728, and layer21
 bias from 3,976/4,096 to 4,096/4,096.
+Before correction, the largest weight mismatch fractions
+occur in the layers with the smallest minimum BN vari-
+ance: layer18 has 3,352/65,536 = 5 .11% mismatches with
 Table 4. BN-folding convergence over 26 packed convolution
 weight/bias blocks. The comparison uses the complete 31,029,248
 halfwords of the 26 memory-symbol spans.
@@ -422,9 +424,6 @@ Total halfwords 31,029,248 31,029,248
 Fully matching blocks 8/26 17/26
 Residual mismatches 131,932 273
 Exact bias blocks 6/13 13/13
-Before correction, the largest weight mismatch fractions
-occur in the layers with the smallest minimum BN vari-
-ance: layer18 has 3,352/65,536 = 5 .11% mismatches with
 minimum variance 0.036, layer21 has 52,098/3,145,728 =
 1.66% with minimum variance 0.032, and layer13 has
 3,480/524,288 = 0 .66% with minimum variance 0.145.
@@ -549,6 +548,10 @@ Sharma, Abhilash Bhandari, Ankit Aggarwal, Arun Ran-
 gasamy, Dibyendu Das, Fateme Hosseini, Franck Slama, Iu-
 lian Brumar, Jyotsna Verma, Krishnaprasad Bindumadha-
 van, Mitesh Kothari, Mohit Gupta, Ravishankar Kolachana,
+Richard Lethin, Samarth Narang, Sanjay Motilal Ladwa,
+Shalini Jain, Snigdha Suresh Dalvi, Tasmia Rahman, Venkat
+Rasagna Reddy Komatireddy, Vivek Vasudevbhai Pandya,
+Xiyue Shi, and Zachary Zipper. Hexagon-MLIR: An AI
 Figure 2. Archived board deployment demo. The GSNN NPU computes the two YOLO heads and the CPU post-processing draws vehicle
 boxes on two camera streams. The bottom log reports detection left: 22 boxes, 600 ms and detection right: 32
 boxes, 600 ms .
@@ -568,10 +571,6 @@ Compiler JSON; verified
 Board record Relation 0.999989 / 0.999864; 22/32 boxes; 600 ms/frame Thesis/board record and demo image;
 archive-only
 Detection quality Not measured (no ground-truth labels or mAP) Explicit limitation
-Richard Lethin, Samarth Narang, Sanjay Motilal Ladwa,
-Shalini Jain, Snigdha Suresh Dalvi, Tasmia Rahman, Venkat
-Rasagna Reddy Komatireddy, Vivek Vasudevbhai Pandya,
-Xiyue Shi, and Zachary Zipper. Hexagon-MLIR: An AI
 Compilation Stack For Qualcomm’s Neural Processing Units
 (NPUs), 2026. 2
 [2] Riyadh Baghdadi, Jessica Ray, Malek Ben Romdhane,
