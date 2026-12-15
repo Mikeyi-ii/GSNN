@@ -1,6 +1,6 @@
 {
-  "schema_version": "gsnn.course_paper.claim_check.v1",
-  "checks_total": 45,
+  "schema_version": "gsnn.course_paper.claim_check.v2",
+  "checks_total": 86,
   "checks_failed": 0,
   "verdict": "PASS",
   "checks": [
@@ -40,17 +40,42 @@
       "detail": "present=True"
     },
     {
-      "name": "pdf_text_Mikeyi-ii/GSNN",
+      "name": "pdf_text_A Template-Aware MLIR-Fronted Compiler",
       "status": "PASS",
       "detail": "present=True"
     },
     {
-      "name": "claim_source_0.99565652",
+      "name": "claim_source_0.99574814",
       "status": "PASS",
       "detail": "present_in_tex=True"
     },
     {
-      "name": "claim_source_0.99999101",
+      "name": "claim_source_0.99999120",
+      "status": "PASS",
+      "detail": "present_in_tex=True"
+    },
+    {
+      "name": "claim_source_30,897,316",
+      "status": "PASS",
+      "detail": "present_in_tex=True"
+    },
+    {
+      "name": "claim_source_31,028,975",
+      "status": "PASS",
+      "detail": "present_in_tex=True"
+    },
+    {
+      "name": "claim_source_31,029,248",
+      "status": "PASS",
+      "detail": "present_in_tex=True"
+    },
+    {
+      "name": "claim_source_131,932",
+      "status": "PASS",
+      "detail": "present_in_tex=True"
+    },
+    {
+      "name": "claim_source_273",
       "status": "PASS",
       "detail": "present_in_tex=True"
     },
@@ -65,6 +90,16 @@
       "detail": "present_in_tex=True"
     },
     {
+      "name": "claim_source_6/13",
+      "status": "PASS",
+      "detail": "present_in_tex=True"
+    },
+    {
+      "name": "claim_source_13/13",
+      "status": "PASS",
+      "detail": "present_in_tex=True"
+    },
+    {
       "name": "claim_source_0.999989",
       "status": "PASS",
       "detail": "present_in_tex=True"
@@ -75,7 +110,7 @@
       "detail": "present_in_tex=True"
     },
     {
-      "name": "claim_source_22/32 boxes",
+      "name": "claim_source_22/32",
       "status": "PASS",
       "detail": "present_in_tex=True"
     },
@@ -95,27 +130,47 @@
       "detail": "present_in_tex=True"
     },
     {
-      "name": "claim_source_30,242,788",
+      "name": "claim_source_5,760",
       "status": "PASS",
       "detail": "present_in_tex=True"
     },
     {
-      "name": "claim_source_30,374,447",
+      "name": "claim_source_11,520",
       "status": "PASS",
       "detail": "present_in_tex=True"
     },
     {
-      "name": "claim_source_30,374,720",
+      "name": "claim_source_64,570,152",
       "status": "PASS",
       "detail": "present_in_tex=True"
     },
     {
-      "name": "claim_pdf_0.99565652",
+      "name": "claim_source_34,666,768",
+      "status": "PASS",
+      "detail": "present_in_tex=True"
+    },
+    {
+      "name": "claim_source_22 blocks",
+      "status": "PASS",
+      "detail": "present_in_tex=True"
+    },
+    {
+      "name": "claim_source_13 convolution",
+      "status": "PASS",
+      "detail": "present_in_tex=True"
+    },
+    {
+      "name": "claim_source_cosine similarity",
+      "status": "PASS",
+      "detail": "present_in_tex=True"
+    },
+    {
+      "name": "claim_pdf_0.99574814",
       "status": "PASS",
       "detail": "present_in_pdf=True"
     },
     {
-      "name": "claim_pdf_0.99999101",
+      "name": "claim_pdf_0.99999120",
       "status": "PASS",
       "detail": "present_in_pdf=True"
     },
@@ -133,6 +188,81 @@
       "name": "claim_pdf_600 ms",
       "status": "PASS",
       "detail": "present_in_pdf=True"
+    },
+    {
+      "name": "claim_pdf_22/32",
+      "status": "PASS",
+      "detail": "present_in_pdf=True"
+    },
+    {
+      "name": "claim_pdf_5,760",
+      "status": "PASS",
+      "detail": "present_in_pdf=True"
+    },
+    {
+      "name": "claim_pdf_11,520",
+      "status": "PASS",
+      "detail": "present_in_pdf=True"
+    },
+    {
+      "name": "claim_pdf_cosine similarity",
+      "status": "PASS",
+      "detail": "present_in_pdf=True"
+    },
+    {
+      "name": "claim_pdf_Mikeyi-ii/GSNN",
+      "status": "PASS",
+      "detail": "present_in_pdf=True"
+    },
+    {
+      "name": "stale_source_0.99565652",
+      "status": "PASS",
+      "detail": "source_contains=False"
+    },
+    {
+      "name": "stale_pdf_0.99565652",
+      "status": "PASS",
+      "detail": "pdf_contains=False"
+    },
+    {
+      "name": "stale_source_0.99999101",
+      "status": "PASS",
+      "detail": "source_contains=False"
+    },
+    {
+      "name": "stale_pdf_0.99999101",
+      "status": "PASS",
+      "detail": "pdf_contains=False"
+    },
+    {
+      "name": "stale_source_30,374,720",
+      "status": "PASS",
+      "detail": "source_contains=False"
+    },
+    {
+      "name": "stale_pdf_30,374,720",
+      "status": "PASS",
+      "detail": "pdf_contains=False"
+    },
+    {
+      "name": "stale_source_1,932",
+      "status": "PASS",
+      "detail": "source_contains=False"
+    },
+    {
+      "name": "stale_pdf_1,932",
+      "status": "PASS",
+      "detail": "pdf_contains=False"
+    },
+    {
+      "name": "stale_source_4/13",
+      "status": "PASS",
+      "detail": "source_contains=False"
+    },
+    {
+      "name": "stale_pdf_4/13",
+      "status": "PASS",
+      "detail": "pdf_contains=False"
     },
     {
       "name": "banned_source_GITHUB_PUBLISH_BLOCKED",
@@ -185,6 +315,86 @@
       "detail": "pdf_contains=False"
     },
     {
+      "name": "banned_source_cosmetic",
+      "status": "PASS",
+      "detail": "source_contains=False"
+    },
+    {
+      "name": "banned_pdf_cosmetic",
+      "status": "PASS",
+      "detail": "pdf_contains=False"
+    },
+    {
+      "name": "banned_source_chaotic",
+      "status": "PASS",
+      "detail": "source_contains=False"
+    },
+    {
+      "name": "banned_pdf_chaotic",
+      "status": "PASS",
+      "detail": "pdf_contains=False"
+    },
+    {
+      "name": "banned_source_checkability",
+      "status": "PASS",
+      "detail": "source_contains=False"
+    },
+    {
+      "name": "banned_pdf_checkability",
+      "status": "PASS",
+      "detail": "pdf_contains=False"
+    },
+    {
+      "name": "banned_source_offline host",
+      "status": "PASS",
+      "detail": "source_contains=False"
+    },
+    {
+      "name": "banned_pdf_offline host",
+      "status": "PASS",
+      "detail": "pdf_contains=False"
+    },
+    {
+      "name": "banned_source_board-run artifact",
+      "status": "PASS",
+      "detail": "source_contains=False"
+    },
+    {
+      "name": "banned_pdf_board-run artifact",
+      "status": "PASS",
+      "detail": "pdf_contains=False"
+    },
+    {
+      "name": "banned_source_board-running deployment",
+      "status": "PASS",
+      "detail": "source_contains=False"
+    },
+    {
+      "name": "banned_pdf_board-running deployment",
+      "status": "PASS",
+      "detail": "pdf_contains=False"
+    },
+    {
+      "name": "banned_source_stable vehicle boxes",
+      "status": "PASS",
+      "detail": "source_contains=False"
+    },
+    {
+      "name": "banned_pdf_stable vehicle boxes",
+      "status": "PASS",
+      "detail": "pdf_contains=False"
+    },
+    {
+      "name": "banned_source_Board-Validated",
+      "status": "PASS",
+      "detail": "source_contains=False"
+    },
+    {
+      "name": "banned_pdf_Board-Validated",
+      "status": "PASS",
+      "detail": "pdf_contains=False"
+    },
+    {
       "name": "banned_source_ARIS",
       "status": "PASS",
       "detail": "standalone ARIS token absent"
@@ -221,11 +431,6 @@
     },
     {
       "name": "figure_fig2_board_demo.png",
-      "status": "PASS",
-      "detail": "exists=True"
-    },
-    {
-      "name": "figure_fig3_bn_convergence.pdf",
       "status": "PASS",
       "detail": "exists=True"
     }

@@ -6,8 +6,8 @@
 
 ```text
 CLAIM_CHECK=PASS
-CHECKS=45
+CHECKS=86
 FAILED=0
 ```
 
-Checks include: official template hashes, 8-page letter PDF, author/institution/GitHub URL presence, key numerical claims, citation closure, citation verification PASS, required figure files, and absence of banned tokens (`ARIS` standalone, `GITHUB_PUBLISH_BLOCKED`, `teacher shell`, `NOT PROVIDED`, TODO/TBD).
+Checks include: official CVPR 2026 template hashes, 8-page letter PDF, author/institution/title/GitHub URL presence, revised numerical claims (31,029,248 halfwords; 0.99574814 → 0.99999120; 8/26 → 17/26; 273 residual halfwords; 0.999989/0.999864; 22/32 boxes; 600 ms), citation closure, citation verification PASS, required figures, stale-value rejection, and banned-phrase checks (`ARIS` standalone, `GITHUB_PUBLISH_BLOCKED`, `teacher shell`, `NOT PROVIDED`, and the colloquial/unsupported phrases removed in revision).

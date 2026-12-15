@@ -1,0 +1,58 @@
+{
+  "lowered_ir": {
+    "sha256": "1bad04a87181c5f31ba1e02e6c622e8c597b6e7ec45997554aec6843489596e5",
+    "block_count": 22,
+    "block_kinds": {
+      "concat": 1,
+      "conv": 13,
+      "pool": 7,
+      "upsample": 1
+    },
+    "output_count": 2,
+    "output_elements_total": 5760,
+    "output_bytes_total": 11520,
+    "outputs": [
+      {
+        "name": "layer15-conv",
+        "shape": [
+          1,
+          18,
+          8,
+          8
+        ],
+        "elem_type": "fp16",
+        "elements": 1152,
+        "bytes": 2304,
+        "address": "0x0A140000"
+      },
+      {
+        "name": "layer22-conv",
+        "shape": [
+          1,
+          18,
+          16,
+          16
+        ],
+        "elem_type": "fp16",
+        "elements": 4608,
+        "bytes": 9216,
+        "address": "0x0A192580"
+      }
+    ]
+  },
+  "materialized_parameters": {
+    "materialized_f32bin_files": 26,
+    "materialized_f32bin_bytes": 34666768
+  },
+  "deployment_gnx": {
+    "bytes": 64570152,
+    "sha256": "d13c5a5949f2666b4bcc062b1da1238441242e061fba3e96a58b149c2bab7a5f",
+    "section_count": 12
+  },
+  "rebuild_gnx": {
+    "bytes": 64570152,
+    "sha256": "d13c5a5949f2666b4bcc062b1da1238441242e061fba3e96a58b149c2bab7a5f",
+    "section_count": 12,
+    "byte_identical_to_deployment_gnx": true
+  }
+}

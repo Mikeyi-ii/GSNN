@@ -20,6 +20,6 @@ Source: https://github.com/cvpr-org/author-kit (archive tag `CVPR2026-v1-latex`)
 
 ## Code and templates
 
-The compiler and MLIR source in this repository are the project's implementation. The fixed ABI/layout module and legacy template files describe target addresses, symbols, and code-template structure; they do not contain teacher GNX payloads, activation residue, proprietary caffemodel weights, or private RTL/VHDL.
+The compiler and MLIR source in this repository are the project's implementation. The fixed ABI/layout module and legacy template files describe target addresses, symbols, and code-template structure; they do not contain third-party reference payloads, activation residue, proprietary model weights, or private RTL/VHDL.
 
 All other files are covered by the MIT License in `LICENSE`.

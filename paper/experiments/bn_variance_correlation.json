@@ -1,0 +1,151 @@
+{
+  "bn_folded_layer_count": 11,
+  "before_pearson_log10_min_variance_vs_mismatch_fraction": -0.673545116617232,
+  "after_pearson_log10_min_variance_vs_mismatch_fraction": -0.07669818430904056,
+  "before_highest_mismatch_fraction": {
+    "layer": "layer18",
+    "bn_layer": "layer18-bn",
+    "min_variance": 0.03615504875779152,
+    "median_variance": 0.07563560828566551,
+    "halfwords": 65536,
+    "before_mismatches": 3352,
+    "before_mismatch_fraction": 0.0511474609375,
+    "after_mismatches": 1,
+    "after_mismatch_fraction": 1.52587890625e-05
+  },
+  "after_highest_mismatch_fraction": {
+    "layer": "layer5",
+    "bn_layer": "layer5-bn",
+    "min_variance": 1.3840603828430176,
+    "median_variance": 17.489516258239746,
+    "halfwords": 65536,
+    "before_mismatches": 14,
+    "before_mismatch_fraction": 0.000213623046875,
+    "after_mismatches": 1,
+    "after_mismatch_fraction": 1.52587890625e-05
+  },
+  "layers": [
+    {
+      "layer": "layer1",
+      "bn_layer": "layer1-bn",
+      "min_variance": 0.04318396747112274,
+      "median_variance": 4.160001039505005,
+      "halfwords": 1536,
+      "before_mismatches": 14,
+      "before_mismatch_fraction": 0.009114583333333334,
+      "after_mismatches": 0,
+      "after_mismatch_fraction": 0.0
+    },
+    {
+      "layer": "layer3",
+      "bn_layer": "layer3-bn",
+      "min_variance": 1.1106717586517334,
+      "median_variance": 36.515082359313965,
+      "halfwords": 16384,
+      "before_mismatches": 4,
+      "before_mismatch_fraction": 0.000244140625,
+      "after_mismatches": 0,
+      "after_mismatch_fraction": 0.0
+    },
+    {
+      "layer": "layer5",
+      "bn_layer": "layer5-bn",
+      "min_variance": 1.3840603828430176,
+      "median_variance": 17.489516258239746,
+      "halfwords": 65536,
+      "before_mismatches": 14,
+      "before_mismatch_fraction": 0.000213623046875,
+      "after_mismatches": 1,
+      "after_mismatch_fraction": 1.52587890625e-05
+    },
+    {
+      "layer": "layer7",
+      "bn_layer": "layer7-bn",
+      "min_variance": 0.6476369500160217,
+      "median_variance": 16.19421672821045,
+      "halfwords": 262144,
+      "before_mismatches": 77,
+      "before_mismatch_fraction": 0.000293731689453125,
+      "after_mismatches": 1,
+      "after_mismatch_fraction": 3.814697265625e-06
+    },
+    {
+      "layer": "layer9",
+      "bn_layer": "layer9-bn",
+      "min_variance": 0.8539884090423584,
+      "median_variance": 6.197070360183716,
+      "halfwords": 1048576,
+      "before_mismatches": 602,
+      "before_mismatch_fraction": 0.0005741119384765625,
+      "after_mismatches": 9,
+      "after_mismatch_fraction": 8.58306884765625e-06
+    },
+    {
+      "layer": "layer11",
+      "bn_layer": "layer11-bn",
+      "min_variance": 0.40543949604034424,
+      "median_variance": 1.0476914644241333,
+      "halfwords": 4194304,
+      "before_mismatches": 8182,
+      "before_mismatch_fraction": 0.0019507408142089844,
+      "after_mismatches": 45,
+      "after_mismatch_fraction": 1.0728836059570312e-05
+    },
+    {
+      "layer": "layer12",
+      "bn_layer": "layer12-bn",
+      "min_variance": 0.21745488047599792,
+      "median_variance": 0.694629430770874,
+      "halfwords": 16777216,
+      "before_mismatches": 53143,
+      "before_mismatch_fraction": 0.003167569637298584,
+      "after_mismatches": 148,
+      "after_mismatch_fraction": 8.821487426757812e-06
+    },
+    {
+      "layer": "layer13",
+      "bn_layer": "layer13-bn",
+      "min_variance": 0.14525698125362396,
+      "median_variance": 0.9036082327365875,
+      "halfwords": 524288,
+      "before_mismatches": 3480,
+      "before_mismatch_fraction": 0.0066375732421875,
+      "after_mismatches": 1,
+      "after_mismatch_fraction": 1.9073486328125e-06
+    },
+    {
+      "layer": "layer14",
+      "bn_layer": "layer14-bn",
+      "min_variance": 0.12472333759069443,
+      "median_variance": 1.1867946982383728,
+      "halfwords": 4194304,
+      "before_mismatches": 10430,
+      "before_mismatch_fraction": 0.002486705780029297,
+      "after_mismatches": 30,
+      "after_mismatch_fraction": 7.152557373046875e-06
+    },
+    {
+      "layer": "layer18",
+      "bn_layer": "layer18-bn",
+      "min_variance": 0.03615504875779152,
+      "median_variance": 0.07563560828566551,
+      "halfwords": 65536,
+      "before_mismatches": 3352,
+      "before_mismatch_fraction": 0.0511474609375,
+      "after_mismatches": 1,
+      "after_mismatch_fraction": 1.52587890625e-05
+    },
+    {
+      "layer": "layer21",
+      "bn_layer": "layer21-bn",
+      "min_variance": 0.03178673982620239,
+      "median_variance": 0.16929380595684052,
+      "halfwords": 3145728,
+      "before_mismatches": 52098,
+      "before_mismatch_fraction": 0.016561508178710938,
+      "after_mismatches": 37,
+      "after_mismatch_fraction": 1.1761983235677084e-05
+    }
+  ],
+  "note": "Descriptive statistics over 11 BN-folded layers; correlation does not establish causality."
+}

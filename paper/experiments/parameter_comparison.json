@@ -1,0 +1,420 @@
+{
+  "inputs": {
+    "before": {
+      "sha256": "a110c5a5aaeffd0e0e3515ea6bb1079a930817e315450ed599689be49987487d"
+    },
+    "after": {
+      "sha256": "61e9ff116764ea4f6255e8cb7ed150969832904c02b20d68e70d4db317c221b9"
+    },
+    "reference": {
+      "sha256": "7e4fc5dd57343e38c3282267083558d64066d2c944d743dcc2ddf3eae74cac80"
+    }
+  },
+  "comparison_scope": "Complete packed memory-symbol spans for 26 convolution weight/bias blocks (13 convolution layers x 2 tensors), compared as little-endian FP16 halfwords.",
+  "block_count": 26,
+  "total_halfwords": 31029248,
+  "before": {
+    "matching_halfwords": 30897316,
+    "matching_rate": 0.9957481405930302,
+    "exact_blocks": 8
+  },
+  "after": {
+    "matching_halfwords": 31028975,
+    "matching_rate": 0.9999912018493003,
+    "exact_blocks": 17,
+    "residual_mismatches": 273,
+    "residual_delta_counts": {
+      "-1": 144,
+      "1": 129
+    }
+  },
+  "blocks": [
+    {
+      "name": "G.layer1_conv_weight",
+      "address": "0x064D1000",
+      "halfwords": 1536,
+      "before_matches": 1522,
+      "before_mismatches": 14,
+      "before_match_rate": 0.9908854166666666,
+      "after_matches": 1536,
+      "after_mismatches": 0,
+      "after_match_rate": 1.0,
+      "exact_before": false,
+      "exact_after": true,
+      "after_delta_counts": {}
+    },
+    {
+      "name": "G.layer1_conv_bias",
+      "address": "0x064D1C00",
+      "halfwords": 256,
+      "before_matches": 256,
+      "before_mismatches": 0,
+      "before_match_rate": 1.0,
+      "after_matches": 256,
+      "after_mismatches": 0,
+      "after_match_rate": 1.0,
+      "exact_before": true,
+      "exact_after": true,
+      "after_delta_counts": {}
+    },
+    {
+      "name": "G.layer3_conv_weight",
+      "address": "0x064D1E00",
+      "halfwords": 16384,
+      "before_matches": 16380,
+      "before_mismatches": 4,
+      "before_match_rate": 0.999755859375,
+      "after_matches": 16384,
+      "after_mismatches": 0,
+      "after_match_rate": 1.0,
+      "exact_before": false,
+      "exact_after": true,
+      "after_delta_counts": {}
+    },
+    {
+      "name": "G.layer3_conv_bias",
+      "address": "0x064D9E00",
+      "halfwords": 512,
+      "before_matches": 512,
+      "before_mismatches": 0,
+      "before_match_rate": 1.0,
+      "after_matches": 512,
+      "after_mismatches": 0,
+      "after_match_rate": 1.0,
+      "exact_before": true,
+      "exact_after": true,
+      "after_delta_counts": {}
+    },
+    {
+      "name": "G.layer5_conv_weight",
+      "address": "0x064DA200",
+      "halfwords": 65536,
+      "before_matches": 65522,
+      "before_mismatches": 14,
+      "before_match_rate": 0.999786376953125,
+      "after_matches": 65535,
+      "after_mismatches": 1,
+      "after_match_rate": 0.9999847412109375,
+      "exact_before": false,
+      "exact_after": false,
+      "after_delta_counts": {
+        "-1": 1
+      }
+    },
+    {
+      "name": "G.layer5_conv_bias",
+      "address": "0x064FA200",
+      "halfwords": 1024,
+      "before_matches": 1024,
+      "before_mismatches": 0,
+      "before_match_rate": 1.0,
+      "after_matches": 1024,
+      "after_mismatches": 0,
+      "after_match_rate": 1.0,
+      "exact_before": true,
+      "exact_after": true,
+      "after_delta_counts": {}
+    },
+    {
+      "name": "G.layer7_conv_weight",
+      "address": "0x064FAA00",
+      "halfwords": 262144,
+      "before_matches": 262067,
+      "before_mismatches": 77,
+      "before_match_rate": 0.9997062683105469,
+      "after_matches": 262143,
+      "after_mismatches": 1,
+      "after_match_rate": 0.9999961853027344,
+      "exact_before": false,
+      "exact_after": false,
+      "after_delta_counts": {
+        "-1": 1
+      }
+    },
+    {
+      "name": "G.layer7_conv_bias",
+      "address": "0x0657AA00",
+      "halfwords": 2048,
+      "before_matches": 2048,
+      "before_mismatches": 0,
+      "before_match_rate": 1.0,
+      "after_matches": 2048,
+      "after_mismatches": 0,
+      "after_match_rate": 1.0,
+      "exact_before": true,
+      "exact_after": true,
+      "after_delta_counts": {}
+    },
+    {
+      "name": "G.layer9_conv_weight",
+      "address": "0x0657BA00",
+      "halfwords": 1048576,
+      "before_matches": 1047974,
+      "before_mismatches": 602,
+      "before_match_rate": 0.9994258880615234,
+      "after_matches": 1048567,
+      "after_mismatches": 9,
+      "after_match_rate": 0.9999914169311523,
+      "exact_before": false,
+      "exact_after": false,
+      "after_delta_counts": {
+        "-1": 3,
+        "1": 6
+      }
+    },
+    {
+      "name": "G.layer9_conv_bias",
+      "address": "0x0677BA00",
+      "halfwords": 4096,
+      "before_matches": 4088,
+      "before_mismatches": 8,
+      "before_match_rate": 0.998046875,
+      "after_matches": 4096,
+      "after_mismatches": 0,
+      "after_match_rate": 1.0,
+      "exact_before": false,
+      "exact_after": true,
+      "after_delta_counts": {}
+    },
+    {
+      "name": "G.layer11_conv_weight",
+      "address": "0x0677DA00",
+      "halfwords": 4194304,
+      "before_matches": 4186122,
+      "before_mismatches": 8182,
+      "before_match_rate": 0.998049259185791,
+      "after_matches": 4194259,
+      "after_mismatches": 45,
+      "after_match_rate": 0.9999892711639404,
+      "exact_before": false,
+      "exact_after": false,
+      "after_delta_counts": {
+        "-1": 27,
+        "1": 18
+      }
+    },
+    {
+      "name": "G.layer11_conv_bias",
+      "address": "0x06F7DA00",
+      "halfwords": 8192,
+      "before_matches": 8160,
+      "before_mismatches": 32,
+      "before_match_rate": 0.99609375,
+      "after_matches": 8192,
+      "after_mismatches": 0,
+      "after_match_rate": 1.0,
+      "exact_before": false,
+      "exact_after": true,
+      "after_delta_counts": {}
+    },
+    {
+      "name": "G.layer12_conv_weight",
+      "address": "0x06F81A00",
+      "halfwords": 16777216,
+      "before_matches": 16724073,
+      "before_mismatches": 53143,
+      "before_match_rate": 0.9968324303627014,
+      "after_matches": 16777068,
+      "after_mismatches": 148,
+      "after_match_rate": 0.9999911785125732,
+      "exact_before": false,
+      "exact_after": false,
+      "after_delta_counts": {
+        "-1": 80,
+        "1": 68
+      }
+    },
+    {
+      "name": "G.layer12_conv_bias",
+      "address": "0x08F81A00",
+      "halfwords": 16384,
+      "before_matches": 16280,
+      "before_mismatches": 104,
+      "before_match_rate": 0.99365234375,
+      "after_matches": 16384,
+      "after_mismatches": 0,
+      "after_match_rate": 1.0,
+      "exact_before": false,
+      "exact_after": true,
+      "after_delta_counts": {}
+    },
+    {
+      "name": "G.layer13_conv_weight",
+      "address": "0x08F89A00",
+      "halfwords": 524288,
+      "before_matches": 520808,
+      "before_mismatches": 3480,
+      "before_match_rate": 0.9933624267578125,
+      "after_matches": 524287,
+      "after_mismatches": 1,
+      "after_match_rate": 0.9999980926513672,
+      "exact_before": false,
+      "exact_after": false,
+      "after_delta_counts": {
+        "-1": 1
+      }
+    },
+    {
+      "name": "G.layer13_conv_bias",
+      "address": "0x09089A00",
+      "halfwords": 4096,
+      "before_matches": 4032,
+      "before_mismatches": 64,
+      "before_match_rate": 0.984375,
+      "after_matches": 4096,
+      "after_mismatches": 0,
+      "after_match_rate": 1.0,
+      "exact_before": false,
+      "exact_after": true,
+      "after_delta_counts": {}
+    },
+    {
+      "name": "G.layer14_conv_weight",
+      "address": "0x0908BA00",
+      "halfwords": 4194304,
+      "before_matches": 4183874,
+      "before_mismatches": 10430,
+      "before_match_rate": 0.9975132942199707,
+      "after_matches": 4194274,
+      "after_mismatches": 30,
+      "after_match_rate": 0.999992847442627,
+      "exact_before": false,
+      "exact_after": false,
+      "after_delta_counts": {
+        "-1": 13,
+        "1": 17
+      }
+    },
+    {
+      "name": "G.layer14_conv_bias",
+      "address": "0x0988BA00",
+      "halfwords": 8192,
+      "before_matches": 8112,
+      "before_mismatches": 80,
+      "before_match_rate": 0.990234375,
+      "after_matches": 8192,
+      "after_mismatches": 0,
+      "after_match_rate": 1.0,
+      "exact_before": false,
+      "exact_after": true,
+      "after_delta_counts": {}
+    },
+    {
+      "name": "G.layer15_conv_weight",
+      "address": "0x0988FA00",
+      "halfwords": 261120,
+      "before_matches": 261120,
+      "before_mismatches": 0,
+      "before_match_rate": 1.0,
+      "after_matches": 261120,
+      "after_mismatches": 0,
+      "after_match_rate": 1.0,
+      "exact_before": true,
+      "exact_after": true,
+      "after_delta_counts": {}
+    },
+    {
+      "name": "G.layer15_conv_bias",
+      "address": "0x0990F200",
+      "halfwords": 36736,
+      "before_matches": 36736,
+      "before_mismatches": 0,
+      "before_match_rate": 1.0,
+      "after_matches": 36736,
+      "after_mismatches": 0,
+      "after_match_rate": 1.0,
+      "exact_before": true,
+      "exact_after": true,
+      "after_delta_counts": {}
+    },
+    {
+      "name": "G.layer18_conv_weight",
+      "address": "0x09921100",
+      "halfwords": 65536,
+      "before_matches": 62184,
+      "before_mismatches": 3352,
+      "before_match_rate": 0.9488525390625,
+      "after_matches": 65535,
+      "after_mismatches": 1,
+      "after_match_rate": 0.9999847412109375,
+      "exact_before": false,
+      "exact_after": false,
+      "after_delta_counts": {
+        "-1": 1
+      }
+    },
+    {
+      "name": "G.layer18_conv_bias",
+      "address": "0x09941100",
+      "halfwords": 198656,
+      "before_matches": 198528,
+      "before_mismatches": 128,
+      "before_match_rate": 0.9993556701030928,
+      "after_matches": 198656,
+      "after_mismatches": 0,
+      "after_match_rate": 1.0,
+      "exact_before": false,
+      "exact_after": true,
+      "after_delta_counts": {}
+    },
+    {
+      "name": "G.layer21_conv_weight",
+      "address": "0x099A2100",
+      "halfwords": 3145728,
+      "before_matches": 3093630,
+      "before_mismatches": 52098,
+      "before_match_rate": 0.9834384918212891,
+      "after_matches": 3145691,
+      "after_mismatches": 37,
+      "after_match_rate": 0.9999882380167643,
+      "exact_before": false,
+      "exact_after": false,
+      "after_delta_counts": {
+        "-1": 17,
+        "1": 20
+      }
+    },
+    {
+      "name": "G.layer21_conv_bias",
+      "address": "0x09FA2100",
+      "halfwords": 4096,
+      "before_matches": 3976,
+      "before_mismatches": 120,
+      "before_match_rate": 0.970703125,
+      "after_matches": 4096,
+      "after_mismatches": 0,
+      "after_match_rate": 1.0,
+      "exact_before": false,
+      "exact_after": true,
+      "after_delta_counts": {}
+    },
+    {
+      "name": "G.layer22_conv_weight",
+      "address": "0x09FA4100",
+      "halfwords": 130560,
+      "before_matches": 130560,
+      "before_mismatches": 0,
+      "before_match_rate": 1.0,
+      "after_matches": 130560,
+      "after_mismatches": 0,
+      "after_match_rate": 1.0,
+      "exact_before": true,
+      "exact_after": true,
+      "after_delta_counts": {}
+    },
+    {
+      "name": "G.layer22_conv_bias",
+      "address": "0x09FE3D00",
+      "halfwords": 57728,
+      "before_matches": 57728,
+      "before_mismatches": 0,
+      "before_match_rate": 1.0,
+      "after_matches": 57728,
+      "after_mismatches": 0,
+      "after_match_rate": 1.0,
+      "exact_before": true,
+      "exact_after": true,
+      "after_delta_counts": {}
+    }
+  ]
+}

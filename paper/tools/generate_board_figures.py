@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the board-validated GSNN paper figures."""
+"""Generate the GSNN course-paper figures."""
 from __future__ import annotations
 from pathlib import Path
 import matplotlib as mpl
@@ -97,8 +97,8 @@ def fig_architecture():
     for x1, x2 in ((23.5, 26.3), (47.8, 50.6), (72.1, 74.9)):
         arrow(ax, x1, 65, x2, 65)
     # Wrap from row 1 to row 2
-    arrow(ax, 85.6, 59, 85.6, 54)
-    arrow(ax, 85.6, 54, 16.5, 54)
+    arrow(ax, 85.6, 59, 85.6, 54, style="-")
+    arrow(ax, 85.6, 54, 16.5, 54, style="-")
     arrow(ax, 16.5, 54, 16.5, 49.2)
     # Row 2 left-to-right
     for x1, x2 in ((31, 35.5), (64.5, 69)):
@@ -112,24 +112,6 @@ def fig_architecture():
     fig.savefig(OUT/"fig1_architecture.png", bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
 
-def fig_bn_convergence():
-    labels = ["Before $\\epsilon$ fix\n(8/26 exact)", "After $\\epsilon=10^{-5}$\n(17/26 exact)"]
-    match = [0.99565652, 0.99999101]
-    x = np.arange(2)
-    fig, ax = plt.subplots(figsize=(3.2, 1.95))
-    ax.bar(x, match, color=[GRAY_E, GREEN_E], width=0.55, edgecolor=["#5d6670", GREEN_E])
-    ax.set_ylim(0.99, 1.002)
-    ax.set_xticks(x); ax.set_xticklabels(labels, fontsize=5.8)
-    ax.set_ylabel("Element match rate", fontsize=6.2); ax.tick_params(labelsize=5.5)
-    for i, v in enumerate(match):
-        ax.text(i, v + 0.0010, f"{v:.6f}", ha="center", va="bottom", fontsize=5.8, color=NAVY)
-    ax.set_title("BN-folding convergence over 26 parameter blocks", fontsize=6.8, color=NAVY)
-    ax.spines[["top", "right"]].set_visible(False)
-    fig.savefig(OUT/"fig3_bn_convergence.pdf", bbox_inches="tight", pad_inches=0.02)
-    fig.savefig(OUT/"fig3_bn_convergence.png", bbox_inches="tight", pad_inches=0.02)
-    plt.close(fig)
-
 if __name__ == "__main__":
     fig_architecture()
-    fig_bn_convergence()
     print("GENERATED", OUT)
