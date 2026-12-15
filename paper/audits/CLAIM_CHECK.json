@@ -1,0 +1,233 @@
+{
+  "schema_version": "gsnn.course_paper.claim_check.v1",
+  "checks_total": 45,
+  "checks_failed": 0,
+  "verdict": "PASS",
+  "checks": [
+    {
+      "name": "template_cvpr.sty",
+      "status": "PASS",
+      "detail": "sha256=2602473285d1a7df2a445ac89b76e1afa0acab78e056f0369d19770245190153"
+    },
+    {
+      "name": "template_preamble.tex",
+      "status": "PASS",
+      "detail": "sha256=f666a85903f49929395951e7afb620e96d4e208334623f23135298b4d7f06228"
+    },
+    {
+      "name": "template_ieeenat_fullname.bst",
+      "status": "PASS",
+      "detail": "sha256=e38e6166bd7b1e6d23a1b79dcdb55c656e4fcdbe91bdf6b50d827e6b5d1aacfc"
+    },
+    {
+      "name": "pdf_pages_8",
+      "status": "PASS",
+      "detail": "pages=8"
+    },
+    {
+      "name": "pdf_letter",
+      "status": "PASS",
+      "detail": "box=612x792"
+    },
+    {
+      "name": "pdf_text_Wenhao Chen",
+      "status": "PASS",
+      "detail": "present=True"
+    },
+    {
+      "name": "pdf_text_Beijing University of Posts and Telecommunications",
+      "status": "PASS",
+      "detail": "present=True"
+    },
+    {
+      "name": "pdf_text_Mikeyi-ii/GSNN",
+      "status": "PASS",
+      "detail": "present=True"
+    },
+    {
+      "name": "claim_source_0.99565652",
+      "status": "PASS",
+      "detail": "present_in_tex=True"
+    },
+    {
+      "name": "claim_source_0.99999101",
+      "status": "PASS",
+      "detail": "present_in_tex=True"
+    },
+    {
+      "name": "claim_source_8/26",
+      "status": "PASS",
+      "detail": "present_in_tex=True"
+    },
+    {
+      "name": "claim_source_17/26",
+      "status": "PASS",
+      "detail": "present_in_tex=True"
+    },
+    {
+      "name": "claim_source_0.999989",
+      "status": "PASS",
+      "detail": "present_in_tex=True"
+    },
+    {
+      "name": "claim_source_0.999864",
+      "status": "PASS",
+      "detail": "present_in_tex=True"
+    },
+    {
+      "name": "claim_source_22/32 boxes",
+      "status": "PASS",
+      "detail": "present_in_tex=True"
+    },
+    {
+      "name": "claim_source_600 ms",
+      "status": "PASS",
+      "detail": "present_in_tex=True"
+    },
+    {
+      "name": "claim_source_2,304",
+      "status": "PASS",
+      "detail": "present_in_tex=True"
+    },
+    {
+      "name": "claim_source_9,216",
+      "status": "PASS",
+      "detail": "present_in_tex=True"
+    },
+    {
+      "name": "claim_source_30,242,788",
+      "status": "PASS",
+      "detail": "present_in_tex=True"
+    },
+    {
+      "name": "claim_source_30,374,447",
+      "status": "PASS",
+      "detail": "present_in_tex=True"
+    },
+    {
+      "name": "claim_source_30,374,720",
+      "status": "PASS",
+      "detail": "present_in_tex=True"
+    },
+    {
+      "name": "claim_pdf_0.99565652",
+      "status": "PASS",
+      "detail": "present_in_pdf=True"
+    },
+    {
+      "name": "claim_pdf_0.99999101",
+      "status": "PASS",
+      "detail": "present_in_pdf=True"
+    },
+    {
+      "name": "claim_pdf_0.999989",
+      "status": "PASS",
+      "detail": "present_in_pdf=True"
+    },
+    {
+      "name": "claim_pdf_0.999864",
+      "status": "PASS",
+      "detail": "present_in_pdf=True"
+    },
+    {
+      "name": "claim_pdf_600 ms",
+      "status": "PASS",
+      "detail": "present_in_pdf=True"
+    },
+    {
+      "name": "banned_source_GITHUB_PUBLISH_BLOCKED",
+      "status": "PASS",
+      "detail": "source_contains=False"
+    },
+    {
+      "name": "banned_pdf_GITHUB_PUBLISH_BLOCKED",
+      "status": "PASS",
+      "detail": "pdf_contains=False"
+    },
+    {
+      "name": "banned_source_teacher shell",
+      "status": "PASS",
+      "detail": "source_contains=False"
+    },
+    {
+      "name": "banned_pdf_teacher shell",
+      "status": "PASS",
+      "detail": "pdf_contains=False"
+    },
+    {
+      "name": "banned_source_NOT PROVIDED",
+      "status": "PASS",
+      "detail": "source_contains=False"
+    },
+    {
+      "name": "banned_pdf_NOT PROVIDED",
+      "status": "PASS",
+      "detail": "pdf_contains=False"
+    },
+    {
+      "name": "banned_source_TODO",
+      "status": "PASS",
+      "detail": "source_contains=False"
+    },
+    {
+      "name": "banned_pdf_TODO",
+      "status": "PASS",
+      "detail": "pdf_contains=False"
+    },
+    {
+      "name": "banned_source_TBD",
+      "status": "PASS",
+      "detail": "source_contains=False"
+    },
+    {
+      "name": "banned_pdf_TBD",
+      "status": "PASS",
+      "detail": "pdf_contains=False"
+    },
+    {
+      "name": "banned_source_ARIS",
+      "status": "PASS",
+      "detail": "standalone ARIS token absent"
+    },
+    {
+      "name": "banned_pdf_ARIS",
+      "status": "PASS",
+      "detail": "standalone ARIS token absent in PDF"
+    },
+    {
+      "name": "citations_missing",
+      "status": "PASS",
+      "detail": "missing=[]"
+    },
+    {
+      "name": "citations_uncited",
+      "status": "PASS",
+      "detail": "uncited=[]"
+    },
+    {
+      "name": "citation_input_covers_cited",
+      "status": "PASS",
+      "detail": "input=22 cited=22"
+    },
+    {
+      "name": "citation_verify_pass",
+      "status": "PASS",
+      "detail": "verdict=PASS pending=0.0"
+    },
+    {
+      "name": "figure_fig1_architecture.pdf",
+      "status": "PASS",
+      "detail": "exists=True"
+    },
+    {
+      "name": "figure_fig2_board_demo.png",
+      "status": "PASS",
+      "detail": "exists=True"
+    },
+    {
+      "name": "figure_fig3_bn_convergence.pdf",
+      "status": "PASS",
+      "detail": "exists=True"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+\section{Evaluation}
+\label{sec:evaluation}
+
+\subsection{Experimental Setup}
+We evaluate the compiler on a YOLOv3-tiny car-detection model with a fixed $1\times3\times256\times256$ input, Caffe v1 weights, and the MLIR network description. The compiler runs on an offline host and generates the deployment artifact set; the board demo loads the resulting artifact through the GSNN runtime, copies the input into DDR, executes the network, reads the two FP16 heads, converts them to FP32, and runs the CPU YOLO post-processing and display pipeline. We report four kinds of evidence: (i) the completeness and checkability of the generated stage artifacts, (ii) the numerical convergence of BN folding, (iii) the CPU-GSNN output-head interface behavior, and (iv) the board demo results. This is a deployment and compiler-correctness evaluation for one fixed model, not a dataset-level detection benchmark.
+
+\subsection{Compilation and Artifact Integrity}
+A full run starts from the MLIR structure, Caffe weights, and manifest and produces JSON IR, GSNN assembly, packed weight artifacts, include files, demo-retargeted JSON and ASM, memory/expect bundles, loader metadata, and a deployment manifest. The artifacts are not a single opaque binary: the JSON IR exposes the lowered block structure, the ASM exposes the four-engine tables and symbols, the weight artifacts expose the folded parameter payload, and the loader metadata exposes the size and checksum information used by the board. This decomposition is useful in practice because a failure can be localized to a specific stage instead of being attributed vaguely to the model. In our workflow, the compilation log reports the successful generation of each stage, and the generated deployment file can be checked against the loader contract before it is copied to the board.
+
+\subsection{BN Folding and Numerical Convergence}
+Table~\ref{tab:bn} and Figure~\ref{fig:bn} quantify the effect of the BN-folding epsilon. With $\epsilon=0$, the match over the 26 convolution weight/bias parameter blocks is $0.99565652$, with only $8/26$ blocks completely matching the reference. The mismatch is systematic rather than random: the largest errors occur in layers whose BN variance is small, where the denominator $\sqrt{\sigma^2+\epsilon}$ is sensitive to $\epsilon$. Setting $\epsilon=10^{-5}$ raises the overall match to $0.99999101$ and increases the fully matching blocks to $17/26$. The remaining differences are small enough that the two output heads become numerically close to the reference on the board, as reported below. This experiment shows that a seemingly minor compiler parameter can propagate through the folded weights and affect the final detector, which is why the value must be fixed and documented as part of the compilation configuration.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.96\columnwidth]{figures/fig3_bn_convergence.pdf}
+\caption{Effect of the BN-folding epsilon on the 26 convolution weight/bias blocks. Correcting $\epsilon$ from $0$ to $10^{-5}$ raises the element-wise match from $0.995657$ to $0.999991$ and the number of fully matching blocks from $8/26$ to $17/26$.}
+\label{fig:bn}
+\end{figure}
+
+\subsection{CPU-GSNN Output Interface Verification}
+The two output heads are checked at three levels: shape/byte count, DDR placement and read order, and display behavior. Head 0 is $1\times18\times8\times8$ FP16 (2,304 bytes) and head 1 is $1\times18\times16\times16$ FP16 (9,216 bytes). The compiler emits an output table for each head, and the board-side CPU post-processing reads the heads in the order fixed by the layout pass. To separate display bugs from network-output bugs, we also ran a fixed 20-box coordinate test that draws boxes at known positions without using the neural network. Once the fixed boxes were displayed correctly, the remaining failures could be traced to the head interface: inconsistent loader metadata, head address/order mismatches, and coordinate interpretation mismatches. After aligning the head shapes, order, addresses, and post-processing parameters, the display pipeline produced stable vehicle boxes. This step was essential for interpreting the board results: a high numerical correlation alone would not prove that the boxes are displayed correctly if the coordinate mapping or head order were wrong.
+
+\subsection{Board Deployment Results}
+Figure~\ref{fig:board} shows the board demo running on two camera streams. The GSNN board executes the compiled artifact, the CPU reads the two heads from DDR, and the post-processing/display path draws vehicle boxes. The board-side run reports relation scores of $0.999989$ and $0.999864$ for the two output heads, where relation is a correlation-like consistency score between each head and its reference (1.0 indicates identical variation), not a bit-exact error count. The demo log in the figure reports \texttt{detection left: 22 boxes, 600 ms} and \texttt{detection right: 32 boxes, 600 ms}. These values demonstrate that the full pipeline---compiler-generated payload, GSNN execution, DDR output, CPU post-processing, and display---is operational on the board for the fixed demo. They should not be read as a dataset-level mAP or as a controlled latency benchmark; the 600 ms figure is the demo-reported per-frame processing time in this setup.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig2_board_demo.png}
+\caption{Board deployment demo. GSNN computes the two YOLO heads and the CPU post-processing draws vehicle boxes on two camera streams. The bottom log reports \texttt{detection left: 22 boxes, 600 ms} and \texttt{detection right: 32 boxes, 600 ms}. This is a fixed demo validation of the deployment pipeline, not a full-dataset accuracy or controlled latency measurement.}
+\label{fig:board}
+\end{figure*}
+
+Table~\ref{tab:board} summarizes the main board-side issues and their resolution. The loading problem was addressed by aligning the deployment-file organization and loader metadata. Chaotic or duplicate boxes were traced to head address/shape/order mismatches and fixed by making the two head descriptors explicit. Coordinate offsets were isolated with the fixed 20-box test and resolved by aligning the grid/order interpretation between GSNN write-back and the CPU. Numerical deviations were traced to the BN-folding epsilon and reduced by the $\epsilon=10^{-5}$ correction. With these fixes, the compiled payload runs through the GSNN runtime/loader interface and produces the two-stream demo shown in Figure~\ref{fig:board}.
+
+\begin{table*}[t]
+\centering
+\caption{Board-side failure analysis and final validation. The final artifact is loaded through the GSNN runtime/loader interface.}
+\label{tab:board}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{0.16\textwidth}p{0.30\textwidth}p{0.46\textwidth}@{}}
+\toprule
+Dimension & Observed issue / diagnosis & Resolution and final result \\
+\midrule
+Deployment loading & Loader metadata or file organization did not match the board demo expectation & Unified the deployment organization and loader metadata; the board-target artifact passes the loading-info check and runs the demo \\
+Head interface & Chaotic or multiple boxes; output-head address, shape, or order mismatch & Explicitly fixed the two head shapes, DDR locations, and read order ($8\times8\times18$ and $16\times16\times18$, FP16) \\
+Coordinates & Box offsets between the grid/order in GSNN write-back and CPU interpretation & Isolated the display path with a fixed 20-box test; aligned the head/grid interpretation \\
+Numerical consistency & Head payload deviation from incorrect BN-folding epsilon & Changed $\epsilon$ from $0$ to $10^{-5}$; overall parameter match $0.99999101$ ($17/26$ exact blocks); board head relation $0.999989$ / $0.999864$ \\
+Live demo & End-to-end integration of compiler payload, runtime, CPU post-processing, and display & Two camera streams with vehicle boxes; demo log: 22/32 boxes, 600 ms per frame \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Discussion}
+The board results highlight two points that are easy to miss in a purely graph-level compiler paper. First, numerical correctness is not isolated to the arithmetic operators: a BN-folding parameter affects the folded weights, and a small mismatch can propagate all the way to the detector outputs. Second, output-interface correctness is a first-class part of compilation. A model can be numerically reasonable yet produce unstable boxes if the two head descriptors or the DDR read order are wrong. Separating the compiler payload from the runtime/loader interface allowed us to validate the generated payload on the board.
+
+The current scope is one fixed deployment path. Generalizing the flow to new models (e.g., SSD, MobileNetV2, or ResNet) would require extending the frontend, adding the corresponding operator templates, and exercising additional resource-binding and output-head contracts.
+
+\subsection{Scope and Evaluation Boundary}
+The evaluation uses one fixed YOLOv3-tiny car detector, one model version, and one board/demo configuration. We do not report a full-dataset mAP, a controlled latency/throughput/energy benchmark, or a comparison against another compiler. The relation score measures output-head consistency with a reference and is not a bit-exact or detection-accuracy metric; the 600 ms value is a demo-reported processing time, not a tuned performance result. These distinctions are intentional: the goal of this paper is to establish a concrete, board-validated compiler path for a fixed deployment and to make its numerical and interface choices auditable.

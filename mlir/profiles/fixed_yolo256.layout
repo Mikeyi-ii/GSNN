@@ -1,0 +1,18 @@
+# Fixed YOLO256 target profile inferred from the enterprise GNX ABI.
+# Addresses pin logical tensor bases; payload bytes still come from the compiler.
+input 0x06411000 0x000C0000
+layer1-conv 0x0A000000
+layer3-conv 0x0A080000
+layer5-conv 0x0A0C0000
+layer7-conv 0x0A0E0000
+layer9-conv 0x0A152580
+layer10-maxpool 0x0A0F0000
+layer11-conv 0x0A0F8000
+layer12-conv 0x0A108000
+layer13-conv 0x0A128000
+layer14-conv 0x0A130000
+layer15-conv 0x0A140000
+layer18-conv 0x0A142580
+layer19-concat 0x0A142580
+layer21-conv 0x0A172580
+layer22-conv 0x0A192580

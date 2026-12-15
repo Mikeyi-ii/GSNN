@@ -1,0 +1,4 @@
+# fixed target layout profile
+input 0x1000 0x1000
+conv_a 0x20000
+conv_b 0x30000

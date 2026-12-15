@@ -1,0 +1,14 @@
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Deep learning compilers and graph IRs.}
+TVM and Relay lower high-level graphs through tensor expressions~\citep{chen2018tvm,roesch2019relay}; Glow adds graph lowering, memory planning, and copy elimination~\citep{rotem2018glow}; TPU-MLIR targets a TPU stack~\citep{hu2022tpumlir}; and embedded toolchain studies compare deployment paths~\citep{sponner2021toolchains}. Surveys summarize the multi-level design space of deep learning compilers~\citep{li2021survey}. GSNN shares the multi-level philosophy but focuses on the deployment contract of one custom NPU: operator templates, four-resource binding, output-head placement, and board-level artifact generation.
+
+\paragraph{MLIR and NPU stacks.}
+MLIR provides extensible dialects and progressive lowering~\citep{lattner2020mlir}, with applications to upstream AI compilation~\citep{golin2024upstreammlir} and vendor NPU stacks such as Hexagon-MLIR~\citep{absar2026hexagon}. DESIL studies silent bugs in MLIR infrastructure~\citep{suo2025desil}. GSNN uses an MLIR-style block representation and emphasizes deterministic template selection and resource binding rather than building a large general-purpose optimization surface.
+
+\paragraph{Tensor programs, fusion, and data movement.}
+Polyhedral and tensor-program systems express loop nests and schedules~\citep{baghdadi2018tiramisu,vasilache2018tensor}, while Hidet and VTC target task mapping and data movement~\citep{ding2022hidet,hu2026vtc}; XLA fusion analyses study operator boundaries~\citep{snider2023fusion}. GSNN addresses a complementary deployment question: a fixed NPU requires each block to be mapped to an existing template and connected to explicit input, weight, post-processing, and output resources. Its fusion stage is therefore driven by the target's template structure and by numerical consistency.
+
+\paragraph{Detection models, precision, and validation.}
+YOLOv3~\citep{redmon2018yolov3} and SSD~\citep{liu2016ssd} are widely used single-stage detectors, while MobileNetV2~\citep{sandler2018mobilenetv2} and ResNet~\citep{he2016resnet} illustrate efficient and residual backbones. Modern hardware deployment also relies on batch normalization~\citep{ioffe2015batch} and careful low-precision semantics. Translation validation for local memory~\citep{rose2024translation} is complementary to our deployment validation. Our goal is not to propose a new detector, but to make a fixed detector's path from network description and weights to a board-run artifact transparent and measurable.

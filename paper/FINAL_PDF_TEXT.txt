@@ -1,0 +1,694 @@
+===== PAGE 1 =====
+GSNN: A Template-Aware MLIR Compiler for Board-Validated YOLOv3-tiny
+Deployment on a Custom Neural Processor
+Wenhao Chen
+Beijing University of Posts and Telecommunications
+Abstract
+Deploying a deep detector to a custom neural process-
+ing unit (NPU) requires more than graph lowering: net-
+work topology, trained weights, hardware templates, ten-
+sor layout, output heads, and CPU post-processing must
+agree on one deployment contract. We present GSNN, a
+template-aware MLIR compiler for YOLOv3-tiny vehicle de-
+tection on the GSNN NPU. The compiler takes an MLIR
+network description, Caffe weights, and a deployment man-
+ifest, builds a unified block IR, performs graph fusion and
+batch-normalization (BN) folding, plans tensor layout and
+dual output heads, maps blocks to GSNN operator templates,
+binds input/filter/post/output resources, and emits assem-
+bly and deployment artifacts. A key numerical issue is the
+BN-folding epsilon: after correcting it to 10−5, the match
+rate over 26 convolution weight/bias blocks improves from
+0.99565652 (8/26 exact) to 0.99999101 (17/26 exact). The
+compiled deployment payload is integrated into the GSNN
+board deployment flow; the board demo reports relation
+scores of 0.999989 and 0.999864 for the two YOLO heads
+and draws vehicle boxes on two camera streams (22 and 32
+boxes, 600 ms per frame). These results show that template-
+aware compilation and explicit output-interface alignment
+can deliver a working board-level detector prototype for one
+fixed model, while full-dataset accuracy and broader deploy-
+ment validation remain future work.
+1. Introduction
+Deploying a deep neural network to an edge vision device
+is no longer a matter of calling a generic inference frame-
+work. A trained detector must be reorganized for the target
+processor’s operator set, weight format, local memory geom-
+etry, output-head addresses, and CPU post-processing inter-
+face. For custom neural processing units (NPUs), these con-
+straints are often encoded in device templates and deploy-
+ment scripts rather than in a portable model format. A model
+that is numerically correct in a training framework can there-
+fore fail on the board because its weights are packed in the
+wrong order, its output heads are written to the wrong DDR
+locations, or its post-processing expects a different tensor
+shape.
+General deep learning compilers provide powerful graph
+and tensor abstractions [ 3, 8, 15, 17, 20]. MLIR adds multi-
+level dialects and a reusable pass infrastructure [ 11]. These
+systems are effective for optimization and code generation,
+but they do not automatically encode the deployment con-
+tract of a particular NPU: which operator template a block
+must use, how input/filter/post/output resources are bound,
+where each output head is written, and how the runtime con-
+sumes it. In practice, the last mile between a lowered graph
+and a running board is still dominated by manual adaptation
+and ad hoc debugging.
+This paper targets GSNN, a custom NPU with four execu-
+tion resources (input, filter, post, and output), and studies the
+deployment of a fixed YOLOv3-tiny vehicle detector [ 14].
+The model receives a 1 × 3 × 256 × 256 image and produces
+two FP16 output heads: an 8 × 8 × 18 low-resolution head
+(2,304 bytes) and a 16×16×18 high-resolution head (9,216
+bytes). The NPU computes both heads; the CPU reads them
+from DDR, converts FP16 to FP32, and performs box de-
+coding and non-maximum suppression (NMS). A correct
+deployment must preserve the network’s numerical behav-
+ior and the CPU-NPU interface simultaneously.
+We present GSNN, a template-aware MLIR compiler
+that connects model inputs, inference-time graph transfor-
+mations, hardware templates, resource binding, and board
+deployment artifacts. The compiler accepts an MLIR net-
+work structure, Caffe weights [ 10], and a deployment man-
+ifest; builds a unified block IR; performs graph fusion and
+BN folding [9]; plans tensor layout and output heads; maps
+blocks to GSNN templates; binds resources; and emits as-
+sembly and deployment files. The generated model payload
+is delivered to the GSNN board deployment flow, where the
+GSNN runtime/loader interface loads the artifact and exe-
+cutes the two heads.
+Our contributions are:
+• A dual-frontend compiler that links MLIR topology with
+Caffe weights through a unified block IR, then performs
+template-aware lowering and resource binding for the
+GSNN four-resource execution model.
+
+===== PAGE 2 =====
+• A graph-fusion and BN-folding stage with an explicit ep-
+silon parameter. Correcting ϵ from 0 to 10−5 improves
+the match over 26 convolution weight/bias blocks from
+0.99565652 (8/26 exact) to 0.99999101 (17/26 exact),
+making a subtle numerical choice measurable.
+• A layout and output-head planning stage that fixes the two
+FP16 head shapes, sizes, DDR locations, and CPU post-
+processing order, together with an explicit diagnosis of
+loading, head-order, coordinate, and numerical failures.
+• An end-to-end board validation in which the compiled de-
+ployment reports head relation scores of 0.999989 and
+0.999864 and drives a dual-camera vehicle detection
+demo (22 and 32 boxes, 600 ms per frame). 1
+The rest of the paper is organized as follows. Section 2
+reviews related work. Section 3 defines the target system
+and deployment contract. Section 4 describes the compiler
+design. Section 5 reports compilation, numerical, interface,
+and board results. Section 6 discusses limitations and Sec-
+tion 7 concludes.
+2. Related Work
+Deep learning compilers and graph IRs. TVM and Re-
+lay lower high-level graphs through tensor expressions [ 3,
+15]; Glow adds graph lowering, memory planning, and copy
+elimination [ 17]; TPU-MLIR targets a TPU stack [ 8]; and
+embedded toolchain studies compare deployment paths [20].
+Surveys summarize the multi-level design space of deep
+learning compilers [ 12]. GSNN shares the multi-level phi-
+losophy but focuses on the deployment contract of one cus-
+tom NPU: operator templates, four-resource binding, output-
+head placement, and board-level artifact generation.
+MLIR and NPU stacks. MLIR provides extensible di-
+alects and progressive lowering [ 11], with applications to
+upstream AI compilation [ 5] and vendor NPU stacks such
+as Hexagon-MLIR [1]. DESIL studies silent bugs in MLIR
+infrastructure [ 21]. GSNN uses an MLIR-style block rep-
+resentation and emphasizes deterministic template selection
+and resource binding rather than building a large general-
+purpose optimization surface.
+Tensor programs, fusion, and data movement. Polyhe-
+dral and tensor-program systems express loop nests and
+schedules [2, 22], while Hidet and VTC target task mapping
+and data movement [ 4, 7]; XLA fusion analyses study op-
+erator boundaries [ 19]. GSNN addresses a complementary
+deployment question: a fixed NPU requires each block to
+be mapped to an existing template and connected to explicit
+input, weight, post-processing, and output resources. Its fu-
+1Code, paper sources, and reproduction instructions: https : / /
+github.com/Mikeyi-ii/GSNN.
+sion stage is therefore driven by the target’s template struc-
+ture and by numerical consistency.
+Detection models, precision, and validation.
+YOLOv3 [ 14] and SSD [ 13] are widely used single-
+stage detectors, while MobileNetV2 [ 18] and ResNet [ 6]
+illustrate eﬀicient and residual backbones. Modern hard-
+ware deployment also relies on batch normalization [ 9] and
+careful low-precision semantics. Translation validation for
+local memory [ 16] is complementary to our deployment
+validation. Our goal is not to propose a new detector, but to
+make a fixed detector’s path from network description and
+weights to a board-run artifact transparent and measurable.
+3. System Overview and Deployment Contract
+GSNN exposes four execution resource types: input, filter,
+post, and output. A network block is not executed as a sin-
+gle opaque function call; instead, the compiler maps it to
+an operator template and binds the template to the four re-
+sources. The target model is a YOLOv3-tiny car detector
+with a 1 × 3 × 256 × 256 FP16 input and two YOLO heads.
+Head 0 has shape 1 × 18 × 8 × 8 (2,304 bytes in FP16), and
+head 1 has shape 1 × 18 × 16 × 16 (9,216 bytes in FP16).
+GSNN computes both feature maps and writes them to DDR;
+the CPU then converts the two heads to FP32, decodes boxes,
+performs NMS, and renders the result on the board display.
+The compiler accepts three inputs: an MLIR net-
+work description (operator topology, shapes, and output
+heads), a Caffe caffemodel (convolution kernels, biases,
+BN mean/variance, and Scale parameters [ 10]), and a de-
+ployment manifest that records head/DDR/demo constraints.
+Figure 1 shows the pipeline. The frontend parses these
+sources into a unified block IR, which is then transformed
+by graph fusion and BN folding, assigned a tensor layout
+and output-head plan, mapped to GSNN templates, bound
+to resources, and lowered to assembly and deployment ar-
+tifacts. The generated artifacts include JSON IR, GSNN
+assembly, packed weight artifacts, memory/expect bundles,
+loader metadata, and a deployment manifest.
+T wo contracts are central to the system. First, the com-
+piler must preserve the model’s numerical semantics while
+translating it to GSNN templates. Second, the compiler
+must satisfy the deployment contract: the two output heads
+have fixed shapes, dtypes, DDR locations, and read or-
+der; the runtime loader expects specific metadata; and the
+CPU post-processing code assumes a fixed FP16-to-FP32
+interface. The compiler-generated payload is delivered to
+the GSNN board deployment flow, where the GSNN run-
+time/loader interface loads the artifact and executes the two
+heads. This separation lets us diagnose loading, head-order,
+coordinate-mapping, and numerical failures independently.
+
+===== PAGE 3 =====
+GSNN template-aware compilation and board deployment pipeline
+MLIR network structure
+topology, shapes, two YOLO heads
+Caffe weights
+conv, bias, BN, Scale parameters
+Manifest / demo contract
+DDR heads, output order, loader
+Frontend parsing
+MLIR + Caffe + manifest
+Unified Block IR
+op, shape, weights, head
+Fusion + BN folding
+Conv-BN-Scale-ReLU; epsilon fix
+Layout + head plan
+addresses, alignment, heads
+Template mapping
+conv / pool / upsample / concat
+Resource binding
+input / filter / post / output
+Assembly + deployment
+tables, symbols, bundles, metadata
+JSON IR
+lowered graph
+GSNN ASM
+4-engine tables
+Weights
+packed params
+Bundles
+memory / expect
+Deployment
+loader + manifest
+Board deployment GSNN runtime  ->  dual YOLO heads (8x8x18, 16x16x18, FP16)  ->  CPU decode/NMS  ->  vehicle demo
+Figure 1. GSNN template-aware compilation pipeline. MLIR topology, Caffe weights, and a deployment manifest are unified into a block
+IR, optimized with graph fusion and BN folding, mapped to GSNN operator templates, bound to the four execution resources, and lowered
+to deployment artifacts. The compiled model payload is then integrated into the GSNN board deployment flow, where the two FP16 heads
+are consumed by CPU post-processing.
+4. GSNN Compiler Design
+4.1. Frontend Parsing and Uniﬁed Block IR
+The frontend links two heterogeneous sources rather than
+expecting a single complete model file. The MLIR input
+provides operator topology, tensor shapes, and output heads.
+The Caffe caffemodel provides convolution kernels, biases,
+BN statistics, and Scale parameters; these are matched by
+layer name and operator type. A deployment manifest adds
+the head/DDR/demo constraints that are not part of the math-
+ematical graph. Parsing produces a unified block IR in
+which each block records its operator type, inputs and out-
+puts, shape, convolution attributes, weight and bias refer-
+ences, and output-head metadata. This block representation
+is the bridge between the two frontends and the GSNN back-
+end: the frontend can vary without changing the resource-
+binding and assembly stages, and the backend does not need
+to understand Caffe or MLIR directly.
+4.2. Graph Fusion and BN Folding
+Inference-time Conv-BN-Scale-ReLU sequences are folded
+into fused convolution blocks. For a convolution output x =
+W ∗ a + b, BN followed by Scale computes
+y = γ · x − µ√
+σ2 + ϵ
++ β, (1)
+where µ and σ2 are the BN mean and variance, γ and β are
+the Scale parameters, and ϵ is the numerical stability term.
+The compiler folds the aﬀine parameters into the convolution
+weights and bias:
+W ′ = γW√
+σ2 + ϵ
+, b ′ = γ(b − µ)√
+σ2 + ϵ
++ β. (2)
+The fused block is then represented as a single convolution
+template with a ReLU attribute.
+The value of ϵ is not a cosmetic detail. In an initial
+implementation, using ϵ = 0 produced a systematic mis-
+match between the folded weights and the reference param-
+eters. Changing ϵ to 10−5 (the Caffe training-side conven-
+tion) improved the element-wise match over all 26 convo-
+lution weight/bias blocks from 30,242,788/30,374,720 =
+0.99565652 to 30,374,447/30,374,720 = 0 .99999101.
+The number of fully matching parameter blocks increased
+from 8/26 to 17/26. At the layer level, layer18-conv bias im-
+proved from 1,920/2,048 to 2,048/2,048, layer21-conv bias
+from 3,976/4,096 to 4,096/4,096, and layer21-conv weight
+reached 3,145,691/3,145,728 = 0 .99998824. Section 5 re-
+visits these numbers and shows their effect on the board out-
+put. Table 1 summarizes the convergence.
+4.3. Tensor Layout and Output-Head Planning
+After fusion, the compiler assigns each tensor a base address
+in execution order and records its size, alignment, and ac-
+cess layout. The two final output heads are treated separately
+from intermediate tensors because they cross the NPU-CPU
+boundary. Head 0 is 1×18×8×8 (2,304 bytes in FP16) and
+head 1 is 1 × 18 × 16 × 16 (9,216 bytes in FP16). The layout
+pass fixes their DDR output regions, shape and order, and
+
+===== PAGE 4 =====
+Table 1. BN-folding convergence over 26 convolution weight/bias
+parameter blocks. Correcting ϵ from 0 to 10−5 is a compiler pa-
+rameter change with a measurable numerical effect.
+Metric Before After
+Element match 0.99565652 0.99999101
+Matched elements 30,242,788 30,374,447
+Total elements 30,374,720 30,374,720
+Fully matching blocks 8/26 17/26
+Layer18 bias 1,920/2,048 2,048/2,048
+Layer21 bias 3,976/4,096 4,096/4,096
+Layer21 weight 3,093,630/3,145,728 3,145,691/3,145,728
+the corresponding CPU read sequence. This interface is as
+important as the arithmetic: if the head order, shape, or out-
+put address is wrong, the CPU post-processing can produce
+chaotic or duplicate boxes even when the NPU computation
+itself is correct.
+4.4. Template Mapping and Resource Binding
+GSNN does not execute generic operator names; it executes
+operator templates organized around the four resource
+types. The lowering pass selects a template from the
+block type and attributes, and the resource-binding pass
+creates an input/filter/post/output plan. Table 2 lists the
+representative mappings used by the YOLOv3-tiny pipeline.
+A convolution block maps to a fused convolution template
+such as conv3x3_bn_relu, conv1x1_bn_relu,
+conv1x1_bias, or conv3x3_bn_relu_pool2x2;
+pooling, upsampling, and concatenation map
+to maxpool2x2, pool1x1_passthrough,
+upsample_nearest_x2, and concat_channels.
+Extension templates such as depthwise3x3_bn_relu,
+group_conv_generic, and eltwise_add are
+reserved for future models.
+For a convolution, the resource plan specifies which in-
+put feature map is read, which weight/bias symbols are used,
+which post-processing (activation) configuration is applied,
+and where the output is written. Pooling primarily uses post
+and output resources; concatenation focuses on output orga-
+nization; upsampling uses post and output resources. This
+template-plus-resource representation is what allows a high-
+level block to be expanded into concrete engine tables and
+symbols without hand-editing each layer.
+4.5. Assembly and Deployment Artifact Generation
+The lowered program is expanded into GSNN assembly or-
+ganized around the input, filter, post, and output engines.
+For each block, the emitter creates symbols for weights and
+biases, table entries for the selected template, and an output
+table that records the logical output address and write-back
+parameters. Assembly is only one part of the deployment ar-
+tifact: the full output also includes a JSON IR for structural
+checking, packed weight artifacts, include/memory/expect
+Table 2. Representative block-to-template mappings used by the
+fixed YOLOv3-tiny pipeline.
+Block feature GSNN template
+3 × 3 conv + ReLU conv3x3_bn_relu
+1 × 1 conv + ReLU conv1x1_bn_relu
+1 × 1 conv + bias (head) conv1x1_bias
+3×3 conv + ReLU +2×2 pool conv3x3_bn_relu_pool2x2
+2 × 2 max pool maxpool2x2
+1 × 1, stride-1 pool pool1x1_passthrough
+Nearest 2× upsample upsample_nearest_x2
+Channel concat concat_channels
+bundles, demo-retargeted JSON and ASM, loader metadata,
+and a deployment manifest. Table 3 summarizes the stages
+and their products.
+The final board package organizes the compiler-
+generated payload according to the GSNN deployment
+interface, so the generated weights, tables, output heads,
+and metadata can be loaded and executed by the board
+runtime. This is the deployment path used for the board
+results reported in Section 5.
+5. Evaluation
+5.1. Experimental Setup
+We evaluate the compiler on a YOLOv3-tiny car-detection
+model with a fixed 1×3×256×256 input, Caffe v1 weights,
+and the MLIR network description. The compiler runs on
+an offline host and generates the deployment artifact set; the
+board demo loads the resulting artifact through the GSNN
+runtime, copies the input into DDR, executes the network,
+reads the two FP16 heads, converts them to FP32, and runs
+the CPU YOLO post-processing and display pipeline. We re-
+port four kinds of evidence: (i) the completeness and checka-
+bility of the generated stage artifacts, (ii) the numerical con-
+vergence of BN folding, (iii) the CPU-GSNN output-head
+interface behavior, and (iv) the board demo results. This is
+a deployment and compiler-correctness evaluation for one
+fixed model, not a dataset-level detection benchmark.
+5.2. Compilation and Artifact Integrity
+A full run starts from the MLIR structure, Caffe weights, and
+manifest and produces JSON IR, GSNN assembly, packed
+weight artifacts, include files, demo-retargeted JSON and
+ASM, memory/expect bundles, loader metadata, and a de-
+ployment manifest. The artifacts are not a single opaque
+binary: the JSON IR exposes the lowered block structure,
+the ASM exposes the four-engine tables and symbols, the
+weight artifacts expose the folded parameter payload, and
+the loader metadata exposes the size and checksum infor-
+mation used by the board. This decomposition is useful
+in practice because a failure can be localized to a specific
+stage instead of being attributed vaguely to the model. In our
+
+===== PAGE 5 =====
+Table 3. Compiler stages and generated artifacts. The stages are scripted end to end from the MLIR network description, Caffe weights,
+and deployment manifest.
+Stage Input Generated output / role
+Frontend parsing MLIR structure, Caffe weights, manifest Layer records, topology, shapes, head metadata, weight ref-
+erences
+Unified block IR Parsed layers and parameters Block list linking operator attributes with weights, biases,
+BN, and Scale
+Graph fusion Block IR Fused Conv-BN-Scale-ReLU blocks, folded W ′ and b′
+Layout and head plan-
+ning
+Fused blocks and head shapes Tensor addresses, alignment, two DDR output heads and
+read order
+Template mapping Block type and attributes GSNN template names (Table 2)
+Resource binding Lowered blocks Input/filter/post/output plans, symbols, table entry descrip-
+tions
+Assembly and deploy-
+ment
+Resource plans, packed weights GSNN ASM, JSON IR, weight artifacts, memory/expect
+bundles, loader metadata, deployment manifest
+workflow, the compilation log reports the successful genera-
+tion of each stage, and the generated deployment file can be
+checked against the loader contract before it is copied to the
+board.
+5.3. BN Folding and Numerical Convergence
+Table 1 and Figure 2 quantify the effect of the BN-folding
+epsilon. With ϵ = 0 , the match over the 26 convolution
+weight/bias parameter blocks is 0.99565652, with only 8/26
+blocks completely matching the reference. The mismatch
+is systematic rather than random: the largest errors occur
+in layers whose BN variance is small, where the denomina-
+tor
+√
+σ2 + ϵ is sensitive to ϵ. Setting ϵ = 10 −5 raises the
+overall match to 0.99999101 and increases the fully match-
+ing blocks to 17/26. The remaining differences are small
+enough that the two output heads become numerically close
+to the reference on the board, as reported below. This exper-
+iment shows that a seemingly minor compiler parameter can
+propagate through the folded weights and affect the final de-
+tector, which is why the value must be fixed and documented
+as part of the compilation configuration.
+5.4. CPU-GSNN Output Interface V eriﬁcation
+The two output heads are checked at three levels: shape/byte
+count, DDR placement and read order, and display behavior.
+Head 0 is 1 × 18 × 8 × 8 FP16 (2,304 bytes) and head 1 is
+1 × 18 × 16 × 16 FP16 (9,216 bytes). The compiler emits
+an output table for each head, and the board-side CPU post-
+processing reads the heads in the order fixed by the layout
+pass. To separate display bugs from network-output bugs,
+we also ran a fixed 20-box coordinate test that draws boxes at
+known positions without using the neural network. Once the
+fixed boxes were displayed correctly, the remaining failures
+could be traced to the head interface: inconsistent loader
+metadata, head address/order mismatches, and coordinate
+interpretation mismatches. After aligning the head shapes,
+Before ε fix
+(8/26 exact)
+After ε = 10−5
+(17/26 exact)
+0.990
+0.992
+0.994
+0.996
+0.998
+1.000
+1.002
+Element match rate
+0.995657
+0.999991
+BN-folding convergence over 26 parameter blocks
+Figure 2. Effect of the BN-folding epsilon on the 26 convolution
+weight/bias blocks. Correcting ϵ from 0 to 10−5 raises the element-
+wise match from 0.995657 to 0.999991 and the number of fully
+matching blocks from 8/26 to 17/26.
+order, addresses, and post-processing parameters, the dis-
+play pipeline produced stable vehicle boxes. This step was
+essential for interpreting the board results: a high numer-
+ical correlation alone would not prove that the boxes are
+displayed correctly if the coordinate mapping or head order
+were wrong.
+5.5. Board Deployment Results
+Figure 3 shows the board demo running on two camera
+streams. The GSNN board executes the compiled artifact,
+the CPU reads the two heads from DDR, and the post-
+processing/display path draws vehicle boxes. The board-
+side run reports relation scores of 0.999989 and 0.999864
+for the two output heads, where relation is a correlation-
+like consistency score between each head and its reference
+(1.0 indicates identical variation), not a bit-exact error count.
+The demo log in the figure reports detection left:
+
+===== PAGE 6 =====
+22 boxes, 600 ms and detection right: 32
+boxes, 600 ms . These values demonstrate that the
+full pipeline—compiler-generated payload, GSNN execu-
+tion, DDR output, CPU post-processing, and display—is op-
+erational on the board for the fixed demo. They should not be
+read as a dataset-level mAP or as a controlled latency bench-
+mark; the 600 ms figure is the demo-reported per-frame pro-
+cessing time in this setup.
+Table 4 summarizes the main board-side issues and
+their resolution. The loading problem was addressed by
+aligning the deployment-file organization and loader meta-
+data. Chaotic or duplicate boxes were traced to head ad-
+dress/shape/order mismatches and fixed by making the two
+head descriptors explicit. Coordinate offsets were isolated
+with the fixed 20-box test and resolved by aligning the
+grid/order interpretation between GSNN write-back and the
+CPU. Numerical deviations were traced to the BN-folding
+epsilon and reduced by the ϵ = 10 −5 correction. With
+these fixes, the compiled payload runs through the GSNN
+runtime/loader interface and produces the two-stream demo
+shown in Figure 3.
+5.6. Discussion
+The board results highlight two points that are easy to miss
+in a purely graph-level compiler paper. First, numerical cor-
+rectness is not isolated to the arithmetic operators: a BN-
+folding parameter affects the folded weights, and a small
+mismatch can propagate all the way to the detector outputs.
+Second, output-interface correctness is a first-class part of
+compilation. A model can be numerically reasonable yet
+produce unstable boxes if the two head descriptors or the
+DDR read order are wrong. Separating the compiler payload
+from the runtime/loader interface allowed us to validate the
+generated payload on the board.
+The current scope is one fixed deployment path. Gener-
+alizing the flow to new models (e.g., SSD, MobileNetV2, or
+ResNet) would require extending the frontend, adding the
+corresponding operator templates, and exercising additional
+resource-binding and output-head contracts.
+5.7. Scope and Evaluation Boundary
+The evaluation uses one fixed YOLOv3-tiny car detec-
+tor, one model version, and one board/demo configura-
+tion. We do not report a full-dataset mAP, a controlled
+latency/throughput/energy benchmark, or a comparison
+against another compiler. The relation score measures
+output-head consistency with a reference and is not a bit-
+exact or detection-accuracy metric; the 600 ms value is a
+demo-reported processing time, not a tuned performance re-
+sult. These distinctions are intentional: the goal of this paper
+is to establish a concrete, board-validated compiler path for
+a fixed deployment and to make its numerical and interface
+choices auditable.
+6. Limitations
+Our evaluation is intentionally narrow. It covers one
+YOLOv3-tiny model, one fixed input/demo setup, one
+model version, and one board/runtime configuration. The
+compiler currently uses the GSNN operator templates and
+the GSNN deployment interface; extending it to SSD [ 13],
+MobileNetV2 [18], or ResNet [ 6] would require additional
+frontend handling, templates, and resource-binding rules.
+The board results demonstrate a working deployment path,
+but they do not establish full-dataset detection accuracy or
+a controlled latency/throughput/energy advantage. The re-
+lation metric is a correlation-like consistency measure, not
+a bit-exact comparison, and the reported 600 ms is a demo-
+level processing time. Broader deployment validation and
+end-to-end runtime integration remain important directions
+for future work.
+7. Conclusion
+We presented GSNN, a template-aware MLIR compiler for
+deploying a fixed YOLOv3-tiny vehicle detector to a cus-
+tom NPU. The compiler links an MLIR network descrip-
+tion with Caffe weights through a unified block IR, performs
+graph fusion and BN folding, plans tensor layout and dual
+output heads, maps blocks to GSNN templates, binds in-
+put/filter/post/output resources, and emits assembly and de-
+ployment artifacts. The BN-folding epsilon is a measurable
+compiler parameter: correcting it from 0 to 10−5 raises the
+element-wise parameter match over 26 convolution blocks
+from 0.99565652 to 0.99999101 and the number of fully
+matching blocks from 8/26 to 17/26. The compiled pay-
+load is integrated into the GSNN deployment flow and val-
+idated on the board, where the two output heads reach rela-
+tion scores of 0.999989 and 0.999864 and the dual-camera
+demo draws vehicle boxes (22/32 boxes, 600 ms per frame).
+These results show that template-aware compilation and ex-
+plicit output-interface alignment can turn a fixed detector
+into a board-running deployment; full-dataset evaluation,
+multi-model generalization, and broader deployment valida-
+tion are natural next steps.
+References
+[1] Mohammed Javed Absar, Muthu Baskaran, Abhikrant
+Sharma, Abhilash Bhandari, Ankit Aggarwal, Arun Ran-
+gasamy, Dibyendu Das, Fateme Hosseini, Franck Slama, Iu-
+lian Brumar, Jyotsna Verma, Krishnaprasad Bindumadha-
+van, Mitesh Kothari, Mohit Gupta, Ravishankar Kolachana,
+Richard Lethin, Samarth Narang, Sanjay Motilal Ladwa,
+Shalini Jain, Snigdha Suresh Dalvi, Tasmia Rahman, Venkat
+Rasagna Reddy Komatireddy, Vivek Vasudevbhai Pandya,
+Xiyue Shi, and Zachary Zipper. Hexagon-MLIR: An AI
+Compilation Stack For Qualcomm’s Neural Processing Units
+(NPUs), 2026. 2
+
+===== PAGE 7 =====
+Figure 3. Board deployment demo. GSNN computes the two YOLO heads and the CPU post-processing draws vehicle boxes on two
+camera streams. The bottom log reports detection left: 22 boxes, 600 ms and detection right: 32 boxes, 600
+ms. This is a fixed demo validation of the deployment pipeline, not a full-dataset accuracy or controlled latency measurement.
+Table 4. Board-side failure analysis and final validation. The final artifact is loaded through the GSNN runtime/loader interface.
+Dimension Observed issue / diagnosis Resolution and final result
+Deployment loading Loader metadata or file organization did
+not match the board demo expectation
+Unified the deployment organization and loader metadata; the
+board-target artifact passes the loading-info check and runs the
+demo
+Head interface Chaotic or multiple boxes; output-head
+address, shape, or order mismatch
+Explicitly fixed the two head shapes, DDR locations, and read
+order (8 × 8 × 18 and 16 × 16 × 18, FP16)
+Coordinates Box offsets between the grid/order in
+GSNN write-back and CPU interpretation
+Isolated the display path with a fixed 20-box test; aligned the
+head/grid interpretation
+Numerical consis-
+tency
+Head payload deviation from incorrect
+BN-folding epsilon
+Changed ϵ from 0 to 10−5; overall parameter match 0.99999101
+(17/26 exact blocks); board head relation 0.999989 / 0.999864
+Live demo End-to-end integration of compiler pay-
+load, runtime, CPU post-processing, and
+display
+T wo camera streams with vehicle boxes; demo log: 22/32 boxes,
+600 ms per frame
+[2] Riyadh Baghdadi, Jessica Ray, Malek Ben Romdhane,
+Emanuele Del Sozzo, Abdurrahman Akkas, Yunming Zhang,
+Patricia Suriana, Shoaib Kamil, and Saman Amarasinghe.
+Tiramisu: A Polyhedral Compiler for Expressing Fast and
+Portable Code, 2018. 2
+[3] Tianqi Chen, Thierry Moreau, Ziheng Jiang, Lianmin Zheng,
+Eddie Y an, Meghan Cowan, Haichen Shen, Leyuan Wang,
+Yuwei Hu, Luis Ceze, Carlos Guestrin, and Arvind Krishna-
+murthy. TVM: An Automated End-to-End Optimizing Com-
+piler for Deep Learning, 2018. 1, 2
+[4] Y aoyao Ding, Cody Hao Yu, Bojian Zheng, Yizhi Liu, Yida
+Wang, and Gennady Pekhimenko. Hidet: Task-Mapping
+Programming Paradigm for Deep Learning Tensor Programs,
+2022. 2
+[5] Renato Golin, Lorenzo Chelini, Adam Siemieniuk, Kavitha
+Madhu, Niranjan Hasabnis, Hans Pabst, Evangelos Geor-
+ganas, and Alexander Heinecke. Towards a high-performance
+AI compiler with upstream MLIR, 2024. 2
+[6] Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun.
+Deep Residual Learning for Image Recognition. In Proceed-
+ings of the IEEE Conference on Computer Vision and Pattern
+Recognition (CVPR), pages 770–778, 2016. 2, 6
+[7] Muyan Hu, Ahan Gupta, Jiachen Yuan, Vima Gupta, Taek-
+sang Kim, Xin Xu, Janardhan Kulkarni, Ofer Dekel, Vikram
+Adve, and Charith Mendis. VTC: DNN Compilation with
+Virtual Tensors for Data Movement Elimination, 2026. 2
+[8] Pengchao Hu, Man Lu, Lei Wang, and Guoyue Jiang. TPU-
+MLIR: A Compiler For TPU Using MLIR, 2022. 1, 2
+[9] Sergey Ioffe and Christian Szegedy. Batch Normalization:
+Accelerating Deep Network Training by Reducing Internal
+Covariate Shift. In Proceedings of the 32nd International
+Conference on Machine Learning (ICML) , pages 448–456,
+2015. 1, 2
+[10] Y angqing Jia, Evan Shelhamer, Jeff Donahue, Sergey
+Karayev, Jonathan Long, Ross Girshick, Sergio Guadarrama,
+and Trevor Darrell. Caffe: Convolutional Architecture for
+Fast Feature Embedding. In Proceedings of the 22nd ACM In-
+ternational Conference on Multimedia, pages 675–678, 2014.
+1, 2
+[11] Chris Lattner, Mehdi Amini, Uday Bondhugula, Albert Co-
+hen, Andy Davis, Jacques Pienaar, River Riddle, Tatiana Sh-
+peisman, Nicolas Vasilache, and Oleksandr Zinenko. MLIR:
+
+===== PAGE 8 =====
+A Compiler Infrastructure for the End of Moore’s Law, 2020.
+1, 2
+[12] Mingzhen Li, Yi Liu, Xiaoyan Liu, Qingxiao Sun, Xin Y ou,
+Hailong Y ang, Zhongzhi Luan, Lin Gan, Guangwen Y ang,
+and Depei Qian. The Deep Learning Compiler: A Compre-
+hensive Survey, 2020. 2
+[13] Wei Liu, Dragomir Anguelov, Dumitru Erhan, Christian
+Szegedy, Scott Reed, Cheng- Y ang Fu, and Alexander C. Berg.
+SSD: Single Shot MultiBox Detector. In European Confer-
+ence on Computer Vision (ECCV) , pages 21–37. Springer,
+2016. 2, 6
+[14] Joseph Redmon and Ali Farhadi. YOLOv3: An Incremental
+Improvement, 2018. 1, 2
+[15] Jared Roesch, Steven Lyubomirsky, Marisa Kirisame, Logan
+Weber, Josh Pollock, Luis Vega, Ziheng Jiang, Tianqi Chen,
+Thierry Moreau, and Zachary Tatlock. Relay: A High-Level
+Compiler for Deep Learning, 2019. 1, 2
+[16] Abhishek Rose and Sorav Bansal. Modeling Dynamic
+(De)Allocations of Local Memory for Translation Validation,
+2024. 2
+[17] Nadav Rotem, Jordan Fix, Saleem Abdulrasool, Garret
+Catron, Summer Deng, Roman Dzhabarov, Nick Gibson,
+James Hegeman, Meghan Lele, Roman Levenstein, Jack
+Montgomery, Bert Maher, Satish Nadathur, Jakob Olesen,
+Jongsoo Park, Artem Rakhov, Misha Smelyanskiy, and Man
+Wang. Glow: Graph Lowering Compiler Techniques for Neu-
+ral Networks, 2018. 1, 2
+[18] Mark Sandler, Andrew Howard, Menglong Zhu, Andrey Zh-
+moginov, and Liang-Chieh Chen. MobileNetV2: Inverted
+Residuals and Linear Bottlenecks. In Proceedings of the
+IEEE Conference on Computer Vision and Pattern Recogni-
+tion (CVPR), pages 4510–4520, 2018. 2, 6
+[19] Daniel Snider and Ruofan Liang. Operator Fusion in XLA:
+Analysis and Evaluation, 2023. 2
+[20] Max Sponner, Bernd Waschneck, and Akash Kumar. Com-
+piler Toolchains for Deep Learning Workloads on Embedded
+Platforms, 2021. 1, 2
+[21] Chenyao Suo, Jianrong Wang, Y ongjia Wang, Jiajun Jiang,
+QingChao Shen, and Junjie Chen. DESIL: Detecting Silent
+Bugs in MLIR Compiler Infrastructure, 2025. 2
+[22] Nicolas Vasilache, Oleksandr Zinenko, Theodoros Theodor-
+idis, Priya Goyal, Zachary DeVito, William S. Moses, Sven
+Verdoolaege, Andrew Adams, and Albert Cohen. Tensor
+Comprehensions: Framework-Agnostic High-Performance
+Machine Learning Abstractions, 2018. 2

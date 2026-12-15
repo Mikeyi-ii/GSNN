@@ -1,0 +1,228 @@
+{
+  "verdict": "PASS",
+  "hallucination_rate": 0.0,
+  "pending_rate": 0.0,
+  "warnings": [],
+  "papers": [
+    {
+      "id": "absar2026hexagon",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "2602.19762"
+      }
+    },
+    {
+      "id": "baghdadi2018tiramisu",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "1804.10694"
+      }
+    },
+    {
+      "id": "chen2018tvm",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "1802.04799"
+      }
+    },
+    {
+      "id": "ding2022hidet",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "2210.09603"
+      }
+    },
+    {
+      "id": "golin2024upstreammlir",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "2404.15204"
+      }
+    },
+    {
+      "id": "he2016resnet",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "1512.03385"
+      }
+    },
+    {
+      "id": "hu2022tpumlir",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "2210.15016"
+      }
+    },
+    {
+      "id": "hu2026vtc",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "2604.09558"
+      }
+    },
+    {
+      "id": "ioffe2015batch",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "1502.03167"
+      }
+    },
+    {
+      "id": "jia2014caffe",
+      "status": "verified",
+      "method": "crossref",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "doi": "10.1145/2647868.2654889"
+      }
+    },
+    {
+      "id": "lattner2020mlir",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "2002.11054"
+      }
+    },
+    {
+      "id": "li2021survey",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "2002.03794"
+      }
+    },
+    {
+      "id": "liu2016ssd",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "1512.02325"
+      }
+    },
+    {
+      "id": "redmon2018yolov3",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "1804.02767"
+      }
+    },
+    {
+      "id": "roesch2019relay",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "1904.08368"
+      }
+    },
+    {
+      "id": "rose2024translation",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "2403.05302"
+      }
+    },
+    {
+      "id": "rotem2018glow",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "1805.00907"
+      }
+    },
+    {
+      "id": "sandler2018mobilenetv2",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "1801.04381"
+      }
+    },
+    {
+      "id": "snider2023fusion",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "2301.13062"
+      }
+    },
+    {
+      "id": "sponner2021toolchains",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "2104.04576"
+      }
+    },
+    {
+      "id": "suo2025desil",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "2504.01379"
+      }
+    },
+    {
+      "id": "vasilache2018tensor",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "1802.04730"
+      }
+    }
+  ]
+}

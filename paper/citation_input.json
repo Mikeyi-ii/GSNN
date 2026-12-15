@@ -1,0 +1,134 @@
+[
+  {
+    "id": "absar2026hexagon",
+    "arxiv_id": "2602.19762",
+    "doi": null,
+    "title": "Hexagon-MLIR: An AI Compilation Stack For Qualcomm's Neural Processing Units (NPUs)"
+  },
+  {
+    "id": "baghdadi2018tiramisu",
+    "arxiv_id": "1804.10694",
+    "doi": null,
+    "title": "Tiramisu: A Polyhedral Compiler for Expressing Fast and Portable Code"
+  },
+  {
+    "id": "chen2018tvm",
+    "arxiv_id": "1802.04799",
+    "doi": null,
+    "title": "TVM: An Automated End-to-End Optimizing Compiler for Deep Learning"
+  },
+  {
+    "id": "ding2022hidet",
+    "arxiv_id": "2210.09603",
+    "doi": null,
+    "title": "Hidet: Task-Mapping Programming Paradigm for Deep Learning Tensor Programs"
+  },
+  {
+    "id": "golin2024upstreammlir",
+    "arxiv_id": "2404.15204",
+    "doi": null,
+    "title": "Towards a high-performance AI compiler with upstream MLIR"
+  },
+  {
+    "id": "he2016resnet",
+    "arxiv_id": "1512.03385",
+    "doi": null,
+    "title": "Deep Residual Learning for Image Recognition"
+  },
+  {
+    "id": "hu2022tpumlir",
+    "arxiv_id": "2210.15016",
+    "doi": null,
+    "title": "TPU-MLIR: A Compiler For TPU Using MLIR"
+  },
+  {
+    "id": "hu2026vtc",
+    "arxiv_id": "2604.09558",
+    "doi": null,
+    "title": "VTC: DNN Compilation with Virtual Tensors for Data Movement Elimination"
+  },
+  {
+    "id": "ioffe2015batch",
+    "arxiv_id": "1502.03167",
+    "doi": null,
+    "title": "Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift"
+  },
+  {
+    "id": "jia2014caffe",
+    "arxiv_id": null,
+    "doi": "10.1145/2647868.2654889",
+    "title": "Caffe: Convolutional Architecture for Fast Feature Embedding"
+  },
+  {
+    "id": "lattner2020mlir",
+    "arxiv_id": "2002.11054",
+    "doi": null,
+    "title": "MLIR: A Compiler Infrastructure for the End of Moore's Law"
+  },
+  {
+    "id": "li2021survey",
+    "arxiv_id": "2002.03794",
+    "doi": null,
+    "title": "The Deep Learning Compiler: A Comprehensive Survey"
+  },
+  {
+    "id": "liu2016ssd",
+    "arxiv_id": "1512.02325",
+    "doi": null,
+    "title": "SSD: Single Shot MultiBox Detector"
+  },
+  {
+    "id": "redmon2018yolov3",
+    "arxiv_id": "1804.02767",
+    "doi": null,
+    "title": "YOLOv3: An Incremental Improvement"
+  },
+  {
+    "id": "roesch2019relay",
+    "arxiv_id": "1904.08368",
+    "doi": null,
+    "title": "Relay: A High-Level Compiler for Deep Learning"
+  },
+  {
+    "id": "rose2024translation",
+    "arxiv_id": "2403.05302",
+    "doi": null,
+    "title": "Modeling Dynamic (De)Allocations of Local Memory for Translation Validation"
+  },
+  {
+    "id": "rotem2018glow",
+    "arxiv_id": "1805.00907",
+    "doi": null,
+    "title": "Glow: Graph Lowering Compiler Techniques for Neural Networks"
+  },
+  {
+    "id": "sandler2018mobilenetv2",
+    "arxiv_id": "1801.04381",
+    "doi": null,
+    "title": "MobileNetV2: Inverted Residuals and Linear Bottlenecks"
+  },
+  {
+    "id": "snider2023fusion",
+    "arxiv_id": "2301.13062",
+    "doi": null,
+    "title": "Operator Fusion in XLA: Analysis and Evaluation"
+  },
+  {
+    "id": "sponner2021toolchains",
+    "arxiv_id": "2104.04576",
+    "doi": null,
+    "title": "Compiler Toolchains for Deep Learning Workloads on Embedded Platforms"
+  },
+  {
+    "id": "suo2025desil",
+    "arxiv_id": "2504.01379",
+    "doi": null,
+    "title": "DESIL: Detecting Silent Bugs in MLIR Compiler Infrastructure"
+  },
+  {
+    "id": "vasilache2018tensor",
+    "arxiv_id": "1802.04730",
+    "doi": null,
+    "title": "Tensor Comprehensions: Framework-Agnostic High-Performance Machine Learning Abstractions"
+  }
+]

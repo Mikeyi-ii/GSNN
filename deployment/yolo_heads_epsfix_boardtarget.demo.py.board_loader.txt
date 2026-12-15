@@ -1,0 +1,10 @@
+/* Board-side load_gsnn_network3() snippet for yolo_heads_epsfix_boardtarget.demo.py.gnx */
+static const char *yolo256_gnx_path = "/gsnn/yolo_heads_epsfix_boardtarget.demo.py.gnx";
+static const size_t yolo256_gnx_size = 64576208;
+static const uint32_t yolo256_gnx_checksum = 0x63bf28fdu;
+
+load_gsnn_network3((char *)yolo256_gnx_path,
+                   yolo256_gnx,
+                   yolo256_gnx_size,
+                   yolo256_gnx_checksum,
+                   &net_info);

@@ -1,0 +1,13 @@
+add_mlir_dialect_library(GSNNISADialect
+  GSNNISADialect.cpp
+  GSNNISAOps.cpp
+
+  ADDITIONAL_HEADER_DIRS
+  ${PROJECT_SOURCE_DIR}/include/GSNN/Dialect/GSNNISA
+
+  DEPENDS
+  GSNNISAOpsIncGen
+
+  LINK_LIBS PUBLIC
+  MLIRIR
+)

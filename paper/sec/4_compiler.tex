@@ -1,0 +1,98 @@
+\section{GSNN Compiler Design}
+\label{sec:compiler}
+
+\subsection{Frontend Parsing and Unified Block IR}
+The frontend links two heterogeneous sources rather than expecting a single complete model file. The MLIR input provides operator topology, tensor shapes, and output heads. The Caffe caffemodel provides convolution kernels, biases, BN statistics, and Scale parameters; these are matched by layer name and operator type. A deployment manifest adds the head/DDR/demo constraints that are not part of the mathematical graph. Parsing produces a unified block IR in which each block records its operator type, inputs and outputs, shape, convolution attributes, weight and bias references, and output-head metadata. This block representation is the bridge between the two frontends and the GSNN backend: the frontend can vary without changing the resource-binding and assembly stages, and the backend does not need to understand Caffe or MLIR directly.
+
+\subsection{Graph Fusion and BN Folding}
+Inference-time Conv-BN-Scale-ReLU sequences are folded into fused convolution blocks. For a convolution output $x = W * a + b$, BN followed by Scale computes
+\begin{equation}
+y = \gamma \cdot \frac{x - \mu}{\sqrt{\sigma^2 + \epsilon}} + \beta,
+\label{eq:bn}
+\end{equation}
+where $\mu$ and $\sigma^2$ are the BN mean and variance, $\gamma$ and $\beta$ are the Scale parameters, and $\epsilon$ is the numerical stability term. The compiler folds the affine parameters into the convolution weights and bias:
+\begin{equation}
+W' = \frac{\gamma W}{\sqrt{\sigma^2 + \epsilon}}, \qquad
+b' = \frac{\gamma (b - \mu)}{\sqrt{\sigma^2 + \epsilon}} + \beta.
+\label{eq:fold}
+\end{equation}
+The fused block is then represented as a single convolution template with a ReLU attribute.
+
+The value of $\epsilon$ is not a cosmetic detail. In an initial implementation, using $\epsilon=0$ produced a systematic mismatch between the folded weights and the reference parameters. Changing $\epsilon$ to $10^{-5}$ (the Caffe training-side convention) improved the element-wise match over all 26 convolution weight/bias blocks from $30{,}242{,}788/30{,}374{,}720=0.99565652$ to $30{,}374{,}447/30{,}374{,}720=0.99999101$. The number of fully matching parameter blocks increased from $8/26$ to $17/26$. At the layer level, layer18-conv bias improved from $1{,}920/2{,}048$ to $2{,}048/2{,}048$, layer21-conv bias from $3{,}976/4{,}096$ to $4{,}096/4{,}096$, and layer21-conv weight reached $3{,}145{,}691/3{,}145{,}728=0.99998824$. Section~\ref{sec:evaluation} revisits these numbers and shows their effect on the board output. Table~\ref{tab:bn} summarizes the convergence.
+
+\begin{table}[t]
+\centering
+\caption{BN-folding convergence over 26 convolution weight/bias parameter blocks. Correcting $\epsilon$ from $0$ to $10^{-5}$ is a compiler parameter change with a measurable numerical effect.}
+\label{tab:bn}
+\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Metric & Before & After \\
+\midrule
+Element match & 0.99565652 & 0.99999101 \\
+Matched elements & 30,242,788 & 30,374,447 \\
+Total elements & 30,374,720 & 30,374,720 \\
+Fully matching blocks & 8/26 & 17/26 \\
+Layer18 bias & 1,920/2,048 & 2,048/2,048 \\
+Layer21 bias & 3,976/4,096 & 4,096/4,096 \\
+Layer21 weight & 3,093,630/3,145,728 & 3,145,691/3,145,728 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Tensor Layout and Output-Head Planning}
+After fusion, the compiler assigns each tensor a base address in execution order and records its size, alignment, and access layout. The two final output heads are treated separately from intermediate tensors because they cross the NPU-CPU boundary. Head 0 is $1\times18\times8\times8$ (2,304 bytes in FP16) and head 1 is $1\times18\times16\times16$ (9,216 bytes in FP16). The layout pass fixes their DDR output regions, shape and order, and the corresponding CPU read sequence. This interface is as important as the arithmetic: if the head order, shape, or output address is wrong, the CPU post-processing can produce chaotic or duplicate boxes even when the NPU computation itself is correct.
+
+\subsection{Template Mapping and Resource Binding}
+GSNN does not execute generic operator names; it executes operator templates organized around the four resource types. The lowering pass selects a template from the block type and attributes, and the resource-binding pass creates an input/filter/post/output plan. Table~\ref{tab:templates} lists the representative mappings used by the YOLOv3-tiny pipeline. A convolution block maps to a fused convolution template such as \texttt{conv3x3\_bn\_relu}, \texttt{conv1x1\_bn\_relu}, \texttt{conv1x1\_bias}, or \texttt{conv3x3\_bn\_relu\_pool2x2}; pooling, upsampling, and concatenation map to \texttt{maxpool2x2}, \texttt{pool1x1\_passthrough}, \texttt{upsample\_nearest\_x2}, and \texttt{concat\_channels}. Extension templates such as \texttt{depthwise3x3\_bn\_relu}, \texttt{group\_conv\_generic}, and \texttt{eltwise\_add} are reserved for future models.
+
+For a convolution, the resource plan specifies which input feature map is read, which weight/bias symbols are used, which post-processing (activation) configuration is applied, and where the output is written. Pooling primarily uses post and output resources; concatenation focuses on output organization; upsampling uses post and output resources. This template-plus-resource representation is what allows a high-level block to be expanded into concrete engine tables and symbols without hand-editing each layer.
+
+\begin{table}[t]
+\centering
+\caption{Representative block-to-template mappings used by the fixed YOLOv3-tiny pipeline.}
+\label{tab:templates}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}p{0.42\columnwidth}p{0.54\columnwidth}@{}}
+\toprule
+Block feature & GSNN template \\
+\midrule
+$3\times3$ conv + ReLU & \texttt{conv3x3\_bn\_relu} \\
+$1\times1$ conv + ReLU & \texttt{conv1x1\_bn\_relu} \\
+$1\times1$ conv + bias (head) & \texttt{conv1x1\_bias} \\
+$3\times3$ conv + ReLU + $2\times2$ pool & \texttt{conv3x3\_bn\_relu\_pool2x2} \\
+$2\times2$ max pool & \texttt{maxpool2x2} \\
+$1\times1$, stride-1 pool & \texttt{pool1x1\_passthrough} \\
+Nearest $2\times$ upsample & \texttt{upsample\_nearest\_x2} \\
+Channel concat & \texttt{concat\_channels} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Assembly and Deployment Artifact Generation}
+The lowered program is expanded into GSNN assembly organized around the input, filter, post, and output engines. For each block, the emitter creates symbols for weights and biases, table entries for the selected template, and an output table that records the logical output address and write-back parameters. Assembly is only one part of the deployment artifact: the full output also includes a JSON IR for structural checking, packed weight artifacts, include/memory/expect bundles, demo-retargeted JSON and ASM, loader metadata, and a deployment manifest. Table~\ref{tab:artifacts} summarizes the stages and their products.
+
+The final board package organizes the compiler-generated payload according to the GSNN deployment interface, so the generated weights, tables, output heads, and metadata can be loaded and executed by the board runtime. This is the deployment path used for the board results reported in Section~\ref{sec:evaluation}.
+
+\begin{table*}[t]
+\centering
+\caption{Compiler stages and generated artifacts. The stages are scripted end to end from the MLIR network description, Caffe weights, and deployment manifest.}
+\label{tab:artifacts}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{0.17\textwidth}p{0.33\textwidth}p{0.42\textwidth}@{}}
+\toprule
+Stage & Input & Generated output / role \\
+\midrule
+Frontend parsing & MLIR structure, Caffe weights, manifest & Layer records, topology, shapes, head metadata, weight references \\
+Unified block IR & Parsed layers and parameters & Block list linking operator attributes with weights, biases, BN, and Scale \\
+Graph fusion & Block IR & Fused Conv-BN-Scale-ReLU blocks, folded $W'$ and $b'$ \\
+Layout and head planning & Fused blocks and head shapes & Tensor addresses, alignment, two DDR output heads and read order \\
+Template mapping & Block type and attributes & GSNN template names (Table~\ref{tab:templates}) \\
+Resource binding & Lowered blocks & Input/filter/post/output plans, symbols, table entry descriptions \\
+Assembly and deployment & Resource plans, packed weights & GSNN ASM, JSON IR, weight artifacts, memory/expect bundles, loader metadata, deployment manifest \\
+\bottomrule
+\end{tabular}
+\end{table*}

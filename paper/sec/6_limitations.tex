@@ -1,0 +1,4 @@
+\section{Limitations}
+\label{sec:limitations}
+
+Our evaluation is intentionally narrow. It covers one YOLOv3-tiny model, one fixed input/demo setup, one model version, and one board/runtime configuration. The compiler currently uses the GSNN operator templates and the GSNN deployment interface; extending it to SSD~\citep{liu2016ssd}, MobileNetV2~\citep{sandler2018mobilenetv2}, or ResNet~\citep{he2016resnet} would require additional frontend handling, templates, and resource-binding rules. The board results demonstrate a working deployment path, but they do not establish full-dataset detection accuracy or a controlled latency/throughput/energy advantage. The relation metric is a correlation-like consistency measure, not a bit-exact comparison, and the reported 600 ms is a demo-level processing time. Broader deployment validation and end-to-end runtime integration remain important directions for future work.
