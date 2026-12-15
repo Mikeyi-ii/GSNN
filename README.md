@@ -59,6 +59,7 @@ The checked-in [`paper/experiments/parameter_comparison.json`](paper/experiments
 ```bash
 python paper/experiments/summarize_artifacts.py \
   --lowered-json <lowered.demo.json> \
+  --asm <demo.s> \
   --params-dir <materialized-param-dir> \
   --gnx <demo.gnx> \
   --rebuild-gnx <rebuilt-demo.gnx> \
@@ -72,7 +73,7 @@ python paper/experiments/recompute_bn_variance_stats.py \
   --out paper/experiments/bn_variance_correlation.json
 ```
 
-The board relation values and box counts are archive-only: the raw board serial log and reference head dump were not preserved separately, so they cannot be recomputed from the public repository.
+The board relation values, box counts, and 600 ms demo time are archive-only: the raw board serial log and reference head dump were not preserved separately, and the 600 ms value has no NPU/CPU/display breakdown. The 20-box display diagnostic configuration is recorded in [`paper/experiments/fixed_box_grid.json`](paper/experiments/fixed_box_grid.json).
 
 ## Build the paper
 
@@ -99,7 +100,7 @@ docs/           Repository/process documentation (including the ARIS-based const
 ## Scope and honest boundary
 
 - Evaluation covers one fixed YOLOv3-tiny car detector, one fixed input/demo setup, and one board/runtime configuration.
-- No full-dataset mAP, precision, recall, controlled latency, throughput, or energy benchmark is reported.
+- No full-dataset mAP, precision, recall, box accuracy, controlled latency, throughput, or energy benchmark is reported. No cross-compiler or cross-model baseline is evaluated.
 - The board deployment uses the GSNN runtime/loader interface; the paper focuses on the compiler-generated model payload (weights, tables, output heads, and metadata).
 - The paper body intentionally contains no separate ARIS methodology section; ARIS was used as the construction and verification workflow. See `docs/ARIS_WORKFLOW.md`.
 

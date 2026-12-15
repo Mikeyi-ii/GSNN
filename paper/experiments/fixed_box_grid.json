@@ -1,0 +1,175 @@
+{
+  "description": "Deterministic 20-box display diagnostic used in Section 5.4 of the course paper.",
+  "coordinate_convention": "x_center y_center width height, normalized to [0,1]",
+  "box_count": 20,
+  "grid": {
+    "columns": 5,
+    "rows": 4,
+    "x_centers": [
+      0.18,
+      0.34,
+      0.5,
+      0.66,
+      0.82
+    ],
+    "y_centers": [
+      0.18,
+      0.36,
+      0.54,
+      0.72
+    ],
+    "widths": [
+      0.12
+    ],
+    "heights": [
+      0.1
+    ]
+  },
+  "source": {
+    "file": "fixed_boxes_20.txt",
+    "sha256": "cbe9792f3ff278f65b5052c19cdd28f40854a344da9c67c016b936c8cb510fa8",
+    "bytes": 503
+  },
+  "boxes": [
+    {
+      "index": 1,
+      "x_center": 0.18,
+      "y_center": 0.18,
+      "width": 0.12,
+      "height": 0.1
+    },
+    {
+      "index": 2,
+      "x_center": 0.34,
+      "y_center": 0.18,
+      "width": 0.12,
+      "height": 0.1
+    },
+    {
+      "index": 3,
+      "x_center": 0.5,
+      "y_center": 0.18,
+      "width": 0.12,
+      "height": 0.1
+    },
+    {
+      "index": 4,
+      "x_center": 0.66,
+      "y_center": 0.18,
+      "width": 0.12,
+      "height": 0.1
+    },
+    {
+      "index": 5,
+      "x_center": 0.82,
+      "y_center": 0.18,
+      "width": 0.12,
+      "height": 0.1
+    },
+    {
+      "index": 6,
+      "x_center": 0.18,
+      "y_center": 0.36,
+      "width": 0.12,
+      "height": 0.1
+    },
+    {
+      "index": 7,
+      "x_center": 0.34,
+      "y_center": 0.36,
+      "width": 0.12,
+      "height": 0.1
+    },
+    {
+      "index": 8,
+      "x_center": 0.5,
+      "y_center": 0.36,
+      "width": 0.12,
+      "height": 0.1
+    },
+    {
+      "index": 9,
+      "x_center": 0.66,
+      "y_center": 0.36,
+      "width": 0.12,
+      "height": 0.1
+    },
+    {
+      "index": 10,
+      "x_center": 0.82,
+      "y_center": 0.36,
+      "width": 0.12,
+      "height": 0.1
+    },
+    {
+      "index": 11,
+      "x_center": 0.18,
+      "y_center": 0.54,
+      "width": 0.12,
+      "height": 0.1
+    },
+    {
+      "index": 12,
+      "x_center": 0.34,
+      "y_center": 0.54,
+      "width": 0.12,
+      "height": 0.1
+    },
+    {
+      "index": 13,
+      "x_center": 0.5,
+      "y_center": 0.54,
+      "width": 0.12,
+      "height": 0.1
+    },
+    {
+      "index": 14,
+      "x_center": 0.66,
+      "y_center": 0.54,
+      "width": 0.12,
+      "height": 0.1
+    },
+    {
+      "index": 15,
+      "x_center": 0.82,
+      "y_center": 0.54,
+      "width": 0.12,
+      "height": 0.1
+    },
+    {
+      "index": 16,
+      "x_center": 0.18,
+      "y_center": 0.72,
+      "width": 0.12,
+      "height": 0.1
+    },
+    {
+      "index": 17,
+      "x_center": 0.34,
+      "y_center": 0.72,
+      "width": 0.12,
+      "height": 0.1
+    },
+    {
+      "index": 18,
+      "x_center": 0.5,
+      "y_center": 0.72,
+      "width": 0.12,
+      "height": 0.1
+    },
+    {
+      "index": 19,
+      "x_center": 0.66,
+      "y_center": 0.72,
+      "width": 0.12,
+      "height": 0.1
+    },
+    {
+      "index": 20,
+      "x_center": 0.82,
+      "y_center": 0.72,
+      "width": 0.12,
+      "height": 0.1
+    }
+  ]
+}

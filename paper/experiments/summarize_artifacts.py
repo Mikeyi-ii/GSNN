@@ -55,6 +55,7 @@ def inspect_lowered_json(path: Path) -> dict:
             }
         )
     return {
+        "bytes": path.stat().st_size,
         "sha256": sha256(path),
         "block_count": len(blocks),
         "block_kinds": dict(sorted(kinds.items())),
@@ -78,6 +79,7 @@ def main() -> int:
     parser.add_argument("--lowered-json", required=True, type=Path)
     parser.add_argument("--params-dir", required=True, type=Path)
     parser.add_argument("--gnx", required=True, type=Path)
+    parser.add_argument("--asm", type=Path, help="optional GSNN assembly file")
     parser.add_argument("--rebuild-gnx", type=Path)
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
@@ -91,6 +93,11 @@ def main() -> int:
             "section_count": gnx_section_count(args.gnx),
         },
     }
+    if args.asm:
+        report["asm"] = {
+            "bytes": args.asm.stat().st_size,
+            "sha256": sha256(args.asm),
+        }
     if args.rebuild_gnx:
         report["rebuild_gnx"] = {
             "bytes": args.rebuild_gnx.stat().st_size,

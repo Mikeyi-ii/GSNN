@@ -15,7 +15,7 @@ weights, builds a unified block IR, performs graph fusion
 and batch-normalization (BN) folding, plans tensor layout
 and dual output heads, maps blocks to GSNN templates,
 binds input/filter/post/output resources, and emits assem-
-bly and deployment artifacts. Over 26 packed convolu-
+bly and deployment artifacts. Across 26 packed convolu-
 tion weight/bias blocks (31,029,248 halfwords), changing
 the BN-folding epsilon from 0 to 10−5 raises the halfword
 match from 0.99574814 (8/26 exact blocks) to 0.99999120
@@ -270,8 +270,8 @@ packed memory-symbol spans in the two archived GNX ar-
 tifacts, totaling 31,029,248 little-endian FP16 halfwords, in-
 cluding target layout padding and duplicated slots. A block
 is exact only when every halfword in its symbol matches.
-Section 5 gives the residual analysis and Table4 summarizes
-the result.
+Section 5.3 gives the residual analysis and Table 4 summa-
+rizes the result.
 4.3. Tensor Layout and Output-Head Planning
 After fusion, the compiler assigns each tensor a base address
 in execution order and records its size, alignment, and ac-
@@ -425,17 +425,17 @@ Fully matching blocks 8/26 17/26
 Residual mismatches 131,932 273
 Exact bias blocks 6/13 13/13
 minimum variance 0.036, layer21 has 52,098/3,145,728 =
-1.66% with minimum variance 0.032, and layer13 has
-3,480/524,288 = 0 .66% with minimum variance 0.145.
-Across the 11 BN-folded convolution layers, log 10 mini-
-mum variance and pre-correction mismatch fraction have
-Pearson correlation r = −0.67 (descriptive, n = 11 ); we
-do not claim that this correlation establishes causality. After
-correction, the residual mismatch fraction is at most 1.53 ×
-10−5 in any block. These residual parameter differences are
-separate from board-side output behavior; Section 5.5 re-
-ports the board record without attributing it causally to the
-epsilon change.
+1.66% with minimum variance 0.032, and layer1 has
+14/1,536 = 0 .91% mismatches with minimum variance
+0.043. Across the 11 BN-folded convolution layers, log 10
+minimum variance and pre-correction mismatch fraction
+have Pearson correlation r = −0.67 (descriptive, n =
+11); we do not claim that this correlation establishes causal-
+ity. After correction, the residual mismatch fraction is at
+most 1.53 × 10−5 in any block. These residual parameter
+differences are separate from board-side output behavior;
+Section 5.5 reports the board record without attributing it
+causally to the epsilon change.
 5.4. CPU-GSNN Output Interface V eriﬁcation
 The two output heads are fixed at 1 × 18 × 8 × 8 (head
 0) and 1 × 18 × 16 × 16 (head 1), for 5,760 FP16 el-
@@ -448,9 +448,10 @@ mented a deterministic 20-box diagnostic that bypasses
 the NPU and feeds known boxes through the display path.
 The test uses a 5 × 4 normalized grid with horizon-
 tal centers {0.18, 0.34, 0.50, 0.66, 0.82}, vertical centers
-{0.18, 0.36, 0.54, 0.72}, width 0.12, and height 0.10. This
-diagnostic isolates coordinate mapping and head-order as-
-sumptions.
+{0.18, 0.36, 0.54, 0.72}, width 0.12, and height 0.10; the ex-
+act 20-box configuration is recorded in the experiment man-
+ifest. This diagnostic isolates coordinate mapping and head-
+order assumptions.
 The archived board record reports a scalar relation
 score for each head. The GSNN simulator in our toolchain
 computes this quantity as the cosine similarity between the
@@ -490,7 +491,7 @@ and numerical deviations traced to BN-folding epsilon. The
 first three were addressed by making the loader and two head
 descriptors explicit and by aligning the grid/order interpre-
 tation. The epsilon correction reduced the parameter mis-
-match reported in Section 5; Table 5 summarizes the evi-
+match reported in Section 5.3; Table 5 summarizes the evi-
 dence and its provenance.
 5.6. Discussion and Scope
 T wo lessons stand out. First, numerical correctness is not
@@ -504,22 +505,23 @@ consistent. The current evidence supports a fixed-model de-
 ployment path and a reproducible parameter comparison.
 6. Limitations
 The evaluation covers one fixed YOLOv3-tiny model, one
-fixed input/demo setup, and one board/runtime configura-
-tion. It does not provide a dataset-level detection-quality
-result: the two board frames have no preserved ground-truth
-annotations, so no precision, recall, or mAP is reported.
-The 600 ms value is an archive-only demo-reported per-
-frame time without an NPU/CPU/display breakdown, and
-the board relation values are archive-only records whose
-raw serial log and reference dump were not retained. The
-17/26 exact parameter blocks do not establish full-network
-bit-exactness, the relation score is a cosine-consistency indi-
-cator rather than an exact error count, and the Caffe weights
-and archived GNX files are not redistributed. Generalizing
-to other models would require additional frontend handling,
-templates, and resource-binding rules, and the experimental
-C++ gsnn dialect skeleton is not yet part of the evaluated
-board path.
+fixed input/demo setup, and one board/runtime config-
+uration. It does not provide a dataset-level detection-
+quality result: the two board frames have no preserved
+ground-truth annotations, so no precision, recall, mAP,
+or box-accuracy is reported, and no cross-compiler or
+cross-model baseline is evaluated. The 600 ms value is
+an archive-only demo-reported per-frame time without an
+NPU/CPU/display breakdown, and the board relation val-
+ues are archive-only records whose raw serial log and ref-
+erence dump were not retained. The 17/26 exact parame-
+ter blocks do not establish full-network bit-exactness, the
+relation score is a cosine-consistency indicator rather than
+an exact error count, and the Caffe weights and archived
+GNX files are not redistributed. Generalizing to other mod-
+els would require additional frontend handling, templates,
+and resource-binding rules, and the experimental C++gsnn
+dialect skeleton is not yet part of the evaluated board path.
 7. Conclusion
 We presented the GSNN compiler, a template-aware, MLIR-
 fronted compiler for deploying a fixed YOLOv3-tiny ve-
@@ -551,7 +553,6 @@ van, Mitesh Kothari, Mohit Gupta, Ravishankar Kolachana,
 Richard Lethin, Samarth Narang, Sanjay Motilal Ladwa,
 Shalini Jain, Snigdha Suresh Dalvi, Tasmia Rahman, Venkat
 Rasagna Reddy Komatireddy, Vivek Vasudevbhai Pandya,
-Xiyue Shi, and Zachary Zipper. Hexagon-MLIR: An AI
 Figure 2. Archived board deployment demo. The GSNN NPU computes the two YOLO heads and the CPU post-processing draws vehicle
 boxes on two camera streams. The bottom log reports detection left: 22 boxes, 600 ms and detection right: 32
 boxes, 600 ms .
@@ -570,7 +571,10 @@ and 16 × 16 × 18
 Compiler JSON; verified
 Board record Relation 0.999989 / 0.999864; 22/32 boxes; 600 ms/frame Thesis/board record and demo image;
 archive-only
-Detection quality Not measured (no ground-truth labels or mAP) Explicit limitation
+Detection quality Not measured (no GT; no precision, recall, mAP, or box
+accuracy)
+Explicit limitation
+Xiyue Shi, and Zachary Zipper. Hexagon-MLIR: An AI
 Compilation Stack For Qualcomm’s Neural Processing Units
 (NPUs), 2026. 2
 [2] Riyadh Baghdadi, Jessica Ray, Malek Ben Romdhane,

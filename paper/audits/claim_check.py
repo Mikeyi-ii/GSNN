@@ -50,7 +50,7 @@ required_source = [
     "131,932", "273", "8/26", "17/26", "6/13", "13/13",
     "0.999989", "0.999864", "22/32", "600 ms", "2,304", "9,216",
     "5,760", "11,520", "64,570,152", "34,666,768", "22 blocks",
-    "13 convolution", "cosine similarity",
+    "13 convolution", "cosine similarity", "45,635", "110,298", "layer1 has", "14/1", "20-box configuration",
 ]
 for token in required_source:
     add(f"claim_source_{token}", token in tex, f"present_in_tex={token in tex}")
@@ -65,13 +65,17 @@ findings = {
     "5,760": "5,760" in pdf_norm,
     "11,520": "11,520" in pdf_norm,
     "cosine similarity": "cosine similarity" in pdf_norm,
+    "45,635": "45,635" in pdf_norm,
+    "110,298": "110,298" in pdf_norm,
+    "layer1 has": "layer1 has" in pdf_norm,
+    "20-box configuration": "20-box configuration" in pdf_norm,
     "Mikeyi-ii/GSNN": "https://github.com/Mikeyi-ii/GSNN" in pdf_compact,
 }
 for token, present in findings.items():
     add(f"claim_pdf_{token}", present, f"present_in_pdf={present}")
 
 # The paper must not retain stale values from the earlier draft or banned phrases.
-stale = ["0.99565652", "0.99999101", "30,374,720", "1,932", "4/13"]
+stale = ["0.99565652", "0.99999101", "30,374,720", "1,932", "4/13", "layer13 has"]
 for token in stale:
     source_hit = bool(re.search(r"(?<![0-9.])" + re.escape(token) + r"(?![0-9.])", tex))
     pdf_hit = bool(re.search(r"(?<![0-9.])" + re.escape(token) + r"(?![0-9.])", pdf_norm))

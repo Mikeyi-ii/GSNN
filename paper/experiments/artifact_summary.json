@@ -1,5 +1,6 @@
 {
   "lowered_ir": {
+    "bytes": 45635,
     "sha256": "1bad04a87181c5f31ba1e02e6c622e8c597b6e7ec45997554aec6843489596e5",
     "block_count": 22,
     "block_kinds": {
@@ -48,6 +49,10 @@
     "bytes": 64570152,
     "sha256": "d13c5a5949f2666b4bcc062b1da1238441242e061fba3e96a58b149c2bab7a5f",
     "section_count": 12
+  },
+  "asm": {
+    "bytes": 110298,
+    "sha256": "48d02dc5e035140b5a813e2112c2a2de0b9a3ecf731ae46e134167f0e201f576"
   },
   "rebuild_gnx": {
     "bytes": 64570152,

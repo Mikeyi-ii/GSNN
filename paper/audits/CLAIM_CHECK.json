@@ -1,6 +1,6 @@
 {
   "schema_version": "gsnn.course_paper.claim_check.v2",
-  "checks_total": 86,
+  "checks_total": 97,
   "checks_failed": 0,
   "verdict": "PASS",
   "checks": [
@@ -165,6 +165,31 @@
       "detail": "present_in_tex=True"
     },
     {
+      "name": "claim_source_45,635",
+      "status": "PASS",
+      "detail": "present_in_tex=True"
+    },
+    {
+      "name": "claim_source_110,298",
+      "status": "PASS",
+      "detail": "present_in_tex=True"
+    },
+    {
+      "name": "claim_source_layer1 has",
+      "status": "PASS",
+      "detail": "present_in_tex=True"
+    },
+    {
+      "name": "claim_source_14/1",
+      "status": "PASS",
+      "detail": "present_in_tex=True"
+    },
+    {
+      "name": "claim_source_20-box configuration",
+      "status": "PASS",
+      "detail": "present_in_tex=True"
+    },
+    {
       "name": "claim_pdf_0.99574814",
       "status": "PASS",
       "detail": "present_in_pdf=True"
@@ -206,6 +231,26 @@
     },
     {
       "name": "claim_pdf_cosine similarity",
+      "status": "PASS",
+      "detail": "present_in_pdf=True"
+    },
+    {
+      "name": "claim_pdf_45,635",
+      "status": "PASS",
+      "detail": "present_in_pdf=True"
+    },
+    {
+      "name": "claim_pdf_110,298",
+      "status": "PASS",
+      "detail": "present_in_pdf=True"
+    },
+    {
+      "name": "claim_pdf_layer1 has",
+      "status": "PASS",
+      "detail": "present_in_pdf=True"
+    },
+    {
+      "name": "claim_pdf_20-box configuration",
       "status": "PASS",
       "detail": "present_in_pdf=True"
     },
@@ -261,6 +306,16 @@
     },
     {
       "name": "stale_pdf_4/13",
+      "status": "PASS",
+      "detail": "pdf_contains=False"
+    },
+    {
+      "name": "stale_source_layer13 has",
+      "status": "PASS",
+      "detail": "source_contains=False"
+    },
+    {
+      "name": "stale_pdf_layer13 has",
       "status": "PASS",
       "detail": "pdf_contains=False"
     },
